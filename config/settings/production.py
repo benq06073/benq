@@ -17,6 +17,9 @@ if PAYMENT_GATEWAY == "sandbox":  # noqa: F405
 _security_index = MIDDLEWARE.index("django.middleware.security.SecurityMiddleware")
 MIDDLEWARE.insert(_security_index + 1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
+# Render free has no nginx media mount. VPS/nginx deploys should set SERVE_MEDIA=False.
+SERVE_MEDIA = env.bool("SERVE_MEDIA", default=True)  # noqa: F405
+
 # Hashed filenames + brotli/gzip companions. Keep unhashed copies so any rare
 # hardcoded /static/... references still resolve during rollout.
 STORAGES = {

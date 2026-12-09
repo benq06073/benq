@@ -29,6 +29,10 @@ services:
         value: "True"
       - key: SECURE_SSL_REDIRECT
         value: "True"
+      - key: SERVE_MEDIA
+        value: "True"
+      - key: MEDIA_BUNDLE_URL
+        value: "https://github.com/benq06073/benq/releases/download/media-v1/media.zip"
       # Production settings reject sandbox gateway; use zarinpal mode (sandbox flag OK for trial).
       - key: PAYMENT_GATEWAY
         value: zarinpal
