@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}ثبت‌نام | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <h1>ثبت‌نام</h1>
+    <form class="stack-form" method="post">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      {% for field in form %}
+        {% if field.name != "role" and field.name != "shop_name" %}
+          {% include "partials/field.html" %}
+        {% endif %}
+      {% endfor %}
+      <fieldset class="field">
+        <legend>نوع حساب</legend>
+        <div class="role-grid">
+          {% for value, label in form.role.field.choices %}
+            <label class="role">
+              <input type="radio" name="role" value="{{ value }}" {% if form.role.value == value or not form.role.value and forloop.first %}checked{% endif %}>
+              <strong>{{ label }}</strong>
+            </label>
+          {% endfor %}
+        </div>
+        {% for error in form.role.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </fieldset>
+      <div class="shop-only">
+        {% include "partials/field.html" with field=form.shop_name %}
+      </div>
+      <noscript><style>.shop-only { display: block; }</style></noscript>
+      <button class="btn btn-primary" type="submit">ساخت حساب</button>
+    </form>
+    <p>حساب دارید؟ <a href="{% url 'accounts:login' %}">ورود</a></p>
+  </div>
+</section>
+{% endblock %}

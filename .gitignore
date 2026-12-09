@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+db.sqlite3.*
+.env
+media/
+staticfiles/
+tmp-font/
+*.zip
+.idea/
+.vscode/
+benq-lan-qr.png
+qr-lan.png
+

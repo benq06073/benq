@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}سفارش‌های من | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>سفارش‌های من</h1>
+  <a class="btn btn-ghost" href="{% url 'orders:cart' %}">سبد خرید</a>
+</div>
+
+{% if orders %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>شماره سفارش</th><th>تاریخ ثبت</th><th>تعداد</th><th>مبلغ</th><th>وضعیت</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><a href="{{ order.get_absolute_url }}">{{ order.number }}</a></td>
+            <td>{{ order.created_at|fa_datetime }}</td>
+            <td>{{ order.item_count|fa_digits }}</td>
+            <td>{{ order.total|fa_price }} تومان</td>
+            <td><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">هنوز سفارشی ثبت نکرده‌اید.</div>
+{% endif %}
+{% endblock %}

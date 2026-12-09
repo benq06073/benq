@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}ثبت سفارش | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>ثبت سفارش</h1>
+  <a class="btn btn-ghost" href="{% url 'orders:cart' %}">بازگشت به سبد</a>
+</div>
+
+<div class="checkout-layout">
+  <section class="panel">
+    <h2>خلاصه سفارش</h2>
+    <ul class="summary-list">
+      {% for row in rows %}
+        <li class="summary-item">
+          {% with img=row.item.listing.primary_image %}
+            <a class="cart-thumb summary-thumb" href="{{ row.item.listing.get_absolute_url }}">
+              {% if img %}
+                <img src="{{ img.image.url }}" alt="{{ row.item.listing.brand.name }} {{ row.item.listing.model_name }}">
+              {% else %}
+                {% include "partials/device.html" with hex=row.item.listing.color_hex %}
+              {% endif %}
+            </a>
+          {% endwith %}
+          <div class="summary-item-main">
+            <a class="summary-title" href="{{ row.item.listing.get_absolute_url }}">{{ row.item.listing.brand.name }} {{ row.item.listing.model_name }}</a>
+            <p class="hint">{{ row.item.listing.storage_gb|fa_digits }} گیگابایت · {{ row.item.listing.color }} · {{ row.item.listing.city }}</p>
+            <p class="price summary-price{% if row.final_price %} has-discount{% endif %}">
+              {% if row.final_price %}
+                <span class="price-line">
+                  <span class="price-was">{{ row.item.listing.price|fa_price }}</span>
+                  {% if row.discount_percent %}<span class="discount-badge">{{ row.discount_percent|fa_digits }}٪</span>{% endif %}
+                </span>
+                <span class="price-now">{{ row.final_price|fa_price }} <small>تومان</small></span>
+              {% else %}
+                {{ row.item.listing.price|fa_price }} <small>تومان</small>
+              {% endif %}
+            </p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>اطلاعات ارسال</h2>
+    <form method="post" class="filters" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      {% for field in form %}
+        {% include "partials/field.html" %}
+      {% endfor %}
+      <p class="hint">کد تخفیف در <a href="{% url 'orders:cart' %}">سبد خرید</a> وارد می‌شود و اگر کدی اعمال کرده باشید، همین‌جا در مبلغ سفارش حساب شده است.</p>
+      <p class="hint">پس از ثبت سفارش به درگاه پرداخت منتقل می‌شوید. اطلاعات کارت شما در BENQ ذخیره نمی‌شود.</p>
+      <button class="btn btn-primary" type="submit">ثبت سفارش و پرداخت</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

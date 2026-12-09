@@ -1,0 +1,34 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}سفارش‌ها{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <h1>سفارش‌ها و وضعیت ارسال</h1>
+</div>
+
+{% include "panel/_filters.html" %}
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>شماره</th><th>خریدار / گیرنده</th><th>وضعیت</th><th>ارسال</th><th class="num">اقلام</th><th class="num">مبلغ (تومان)</th><th>زمان ثبت</th></tr></thead>
+      <tbody>
+        {% for order in page %}
+          <tr>
+            <td><a href="{% url 'panel:order_detail' order.number %}"><strong>{{ order.number }}</strong></a>{% if order.coupon_code %}<small>کد: {{ order.coupon_code }}</small>{% endif %}</td>
+            <td>{{ order.recipient_name }}<small dir="ltr">{{ order.buyer.phone }}</small></td>
+            <td><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td>{% if order.status == "paid" %}<span class="status-pill status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span>{% if order.tracking_code %}<small dir="ltr">{{ order.tracking_code }}</small>{% endif %}{% else %}—{% endif %}</td>
+            <td class="num">{{ order.item_count|fa_digits }}</td>
+            <td class="num">{{ order.total|fa_price }}</td>
+            <td>{{ order.created_at|fa_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">سفارشی با این فیلتر پیدا نشد.</div>
+{% endif %}
+{% endblock %}

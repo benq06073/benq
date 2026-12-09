@@ -1,0 +1,12 @@
+<form class="pn-toolbar" method="get" novalidate>
+  {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    </div>
+  {% endfor %}
+  <div class="pn-actions">
+    <button class="btn btn-primary btn-sm" type="submit">اعمال فیلتر</button>
+    <a class="btn btn-ghost btn-sm" href="{{ request.path }}">پاک کردن</a>
+  </div>
+</form>

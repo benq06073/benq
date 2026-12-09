@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block content %}
+<div class="results-bar">
+  <h1>مقایسه گوشی‌ها</h1>
+  <a class="btn btn-ghost" href="{% url 'catalog:list' %}">بازگشت به فروشگاه</a>
+</div>
+
+{% if missing_slugs %}
+  <div class="error" role="status">برخی آگهی‌های انتخاب‌شده دیگر در دسترس نیستند و از مقایسه حذف شدند.</div>
+{% endif %}
+
+{% if not listings %}
+  <section class="panel compare-empty">
+    <h2>هنوز گوشی‌ای برای مقایسه انتخاب نشده</h2>
+    <p class="hint">حداقل {{ compare_min|fa_digits }} و حداکثر {{ compare_max|fa_digits }} آگهی را از فروشگاه انتخاب کنید.</p>
+    <a class="btn btn-primary" href="{% url 'catalog:list' %}">رفتن به آگهی‌ها</a>
+  </section>
+{% elif not can_compare %}
+  <section class="panel compare-empty">
+    <h2>یک گوشی دیگر انتخاب کنید</h2>
+    <p class="hint">برای شروع مقایسه حداقل {{ compare_min|fa_digits }} آگهی لازم است. فعلاً {{ listings|length|fa_digits }} آگهی انتخاب شده.</p>
+    <div class="compare-mini-list">
+      {% for listing in listings %}
+        <a class="compare-mini-item" href="{{ listing.get_absolute_url }}">
+          {% if listing.primary_image %}
+            <img src="{{ listing.primary_image.image.url }}" alt="">
+          {% endif %}
+          <span>{{ listing.brand.name }} {{ listing.model_name }}</span>
+        </a>
+      {% endfor %}
+    </div>
+    <a class="btn btn-primary" href="{% url 'catalog:list' %}">افزودن گوشی دیگر</a>
+  </section>
+{% else %}
+  <section class="panel compare-toolbar">
+    <label class="compare-diff-toggle">
+      <input type="checkbox" data-compare-diff-only>
+      <span class="compare-diff-box" aria-hidden="true">
+        <svg viewBox="0 0 16 16" focusable="false">
+          <path d="M3 8.2 6.4 11.6 13 3.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="compare-diff-text">فقط نمایش تفاوت‌ها</span>
+    </label>
+    <div class="compare-legend" aria-hidden="true">
+      <span class="compare-legend-item is-diff"><span class="compare-legend-swatch"></span>تفاوت</span>
+      <span class="compare-legend-item is-same"><span class="compare-legend-swatch"></span>شباهت</span>
+    </div>
+    <div class="compare-toolbar-actions">
+      {% if slots_left %}
+        <a class="btn btn-ghost" href="{% url 'catalog:list' %}">افزودن گوشی دیگر</a>
+      {% endif %}
+      <button type="button" class="btn btn-ghost" data-compare-clear>پاک کردن همه</button>
+    </div>
+  </section>
+
+  <div class="compare-scroll" data-compare-table>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th scope="col" class="compare-label-col">مشخصات</th>
+          {% for listing in listings %}
+            <th scope="col" class="compare-product-col" data-slug="{{ listing.slug }}">
+              <div class="compare-product">
+                <a class="compare-product-media" href="{{ listing.get_absolute_url }}" style="--device: {{ listing.color_hex|safe_hex }}">
+                  {% if listing.primary_image %}
+                    <img src="{{ listing.primary_image.image.url }}" alt="{{ listing.brand.name }} {{ listing.model_name }}">
+                  {% else %}
+                    {% include "partials/device.html" with hex=listing.color_hex %}
+                  {% endif %}
+                </a>
+                <a class="compare-product-title" href="{{ listing.get_absolute_url }}">{{ listing.brand.name }} {{ listing.model_name }}</a>
+                <p class="price compare-product-price">{{ listing.price|fa_price }} <small>تومان</small></p>
+                <div class="compare-product-actions">
+                  <a class="btn btn-ghost btn-sm" href="{{ listing.get_absolute_url }}">مشاهده</a>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    data-compare-remove="{{ listing.slug }}"
+                    aria-label="حذف از مقایسه">حذف</button>
+                </div>
+              </div>
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr class="compare-row{% if row.is_different %} is-different{% else %} is-same{% endif %}" data-compare-row data-different="{{ row.is_different|yesno:'1,0' }}">
+            <th scope="row" class="compare-label-col">{{ row.label }}</th>
+            {% for value in row.values %}
+              <td data-raw="{{ value.raw }}">{{ value.text }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

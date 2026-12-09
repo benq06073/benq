@@ -1,0 +1,75 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}گزارش فروش{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>گزارش فروش</h1>
+    <span class="pn-sub">بر اساس تقویم شمسی و زمان پرداخت سفارش‌ها. فروش خالص = مبلغ پرداخت‌شده پس از تخفیف؛ بازپرداخت‌ها جدا نمایش داده می‌شود.</span>
+  </div>
+  {% if can_export_reports %}
+  <div class="pn-actions">
+    <a class="btn btn-primary btn-sm" href="{% url 'panel:report_export_excel' %}?{{ query }}">دانلود Excel</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'panel:report_export' %}?{{ query }}">دانلود CSV</a>
+  </div>
+  {% endif %}
+</div>
+
+<form class="pn-toolbar" method="get" novalidate>
+  {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    </div>
+  {% endfor %}
+  <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">نمایش گزارش</button></div>
+</form>
+
+<section class="pn-cards">
+  <div class="pn-card"><span class="pn-label">فروش خالص</span><strong>{{ report.totals.net|fa_price }} <small>تومان</small></strong></div>
+  <div class="pn-card"><span class="pn-label">تعداد سفارش / اقلام</span><strong>{{ report.totals.orders|fa_digits }} / {{ report.totals.items|fa_digits }}</strong></div>
+  <div class="pn-card"><span class="pn-label">فروش ناخالص</span><strong>{{ report.totals.gross|fa_price }}</strong><small>تخفیف: {{ report.totals.discount|fa_price }}</small></div>
+  <div class="pn-card{% if report.totals.refunded %} is-alert{% else %} is-calm{% endif %}"><span class="pn-label">بازپرداخت‌شده</span><strong>{{ report.totals.refunded|fa_price }}</strong></div>
+</section>
+
+<section class="panel pn-section">
+  <h2>{{ report.title }}</h2>
+  <div class="pn-bars" role="img" aria-label="نمودار {{ report.title }}">
+    {% for row in report.rows %}
+      <div class="pn-bar{% if not row.net %} is-zero{% endif %}" title="{{ row.label }}: {{ row.net|fa_price }} تومان"><span style="--h: {{ row.pct }}%"></span></div>
+    {% endfor %}
+  </div>
+  <div class="pn-bars-scale"><span>{{ report.rows.0.label }}</span><span>{% with last=report.rows|last %}{{ last.label }}{% endwith %}</span></div>
+</section>
+
+<div class="table-wrap">
+  <table class="pn-table">
+    <thead><tr><th>دوره</th><th class="num">سفارش</th><th class="num">اقلام</th><th class="num">فروش ناخالص</th><th class="num">تخفیف</th><th class="num">فروش خالص</th><th class="num">بازپرداخت</th></tr></thead>
+    <tbody>
+      {% for row in report.rows %}
+        <tr>
+          <td>{{ row.label }}</td>
+          <td class="num">{{ row.orders|fa_digits }}</td>
+          <td class="num">{{ row.items|fa_digits }}</td>
+          <td class="num">{{ row.gross|fa_price }}</td>
+          <td class="num">{{ row.discount|fa_price }}</td>
+          <td class="num"><strong>{{ row.net|fa_price }}</strong></td>
+          <td class="num">{{ row.refunded|fa_price }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>{{ report.totals.label }}</td>
+        <td class="num">{{ report.totals.orders|fa_digits }}</td>
+        <td class="num">{{ report.totals.items|fa_digits }}</td>
+        <td class="num">{{ report.totals.gross|fa_price }}</td>
+        <td class="num">{{ report.totals.discount|fa_price }}</td>
+        <td class="num">{{ report.totals.net|fa_price }}</td>
+        <td class="num">{{ report.totals.refunded|fa_price }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+{% endblock %}

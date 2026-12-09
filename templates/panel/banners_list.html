@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}بنرها{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>بنرهای سایت</h1>
+    <span class="pn-sub">اگر هیچ بنر فعالی نباشد، بنرهای پیش‌فرض صفحه اصلی نمایش داده می‌شوند. حداکثر ۴ بنر فعال نمایش داده می‌شود.</span>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'panel:banner_create' %}">بنر جدید</a>
+</div>
+
+{% if banners %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>تصویر</th><th>عنوان</th><th>مقصد</th><th>ترتیب</th><th>زمان‌بندی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for banner in banners %}
+          <tr>
+            <td><img class="pn-thumb" style="width:96px" src="{{ banner.image.url }}" alt=""></td>
+            <td><strong>{{ banner.title }}</strong>{% if banner.kicker %}<small>{{ banner.kicker }}</small>{% endif %}</td>
+            <td dir="ltr" style="text-align:end">{{ banner.link_url }}</td>
+            <td class="num">{{ banner.sort_order|fa_digits }}</td>
+            <td>
+              {% if banner.starts_at %}از {{ banner.starts_at|fa_datetime }}{% else %}بدون شروع{% endif %}
+              <small>{% if banner.ends_at %}تا {{ banner.ends_at|fa_datetime }}{% else %}بدون پایان{% endif %}</small>
+            </td>
+            <td>
+              {% if banner.is_live %}<span class="status-pill status-published">در حال نمایش</span>
+              {% elif banner.is_active %}<span class="status-pill status-pending">خارج از زمان‌بندی</span>
+              {% else %}<span class="status-pill status-draft">غیرفعال</span>{% endif %}
+            </td>
+            <td>
+              <div class="pn-actions">
+                <a class="btn btn-ghost btn-sm" href="{% url 'panel:banner_edit' banner.pk %}">ویرایش</a>
+                <form method="post" action="{% url 'panel:banner_toggle' banner.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if banner.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form>
+                <form method="post" action="{% url 'panel:banner_delete' banner.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit" data-confirm="این بنر حذف شود؟">حذف</button></form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="pn-empty">بنری ساخته نشده است؛ بنرهای پیش‌فرض نمایش داده می‌شوند.</div>
+{% endif %}
+{% endblock %}

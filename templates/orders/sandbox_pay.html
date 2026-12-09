@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}درگاه تستی پرداخت | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="panel sandbox-pay">
+  <p class="status-pill status-pending">حالت توسعه</p>
+  <h1>درگاه تستی پرداخت</h1>
+  <p class="hint">این صفحه فقط در محیط توسعه فعال است و هیچ پرداختی واقعی انجام نمی‌دهد.</p>
+  <p class="cart-total">مبلغ: {{ payment.amount|fa_price }} <small>تومان</small></p>
+  <p>سفارش: {{ payment.order.number }}</p>
+  <form method="post" class="sandbox-actions">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit" name="action" value="ok">پرداخت موفق</button>
+    <button class="btn btn-ghost" type="submit" name="action" value="nok">پرداخت ناموفق</button>
+  </form>
+</section>
+{% endblock %}

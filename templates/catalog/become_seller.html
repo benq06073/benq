@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ثبت آگهی | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-card stack">
+  <h1>برای ثبت آگهی باید فروشنده باشید</h1>
+  <p>خریدار می‌تواند آگهی‌ها را ببیند. ثبت گوشی برای فروشنده شخصی یا فروشگاه است.</p>
+  <form method="post" action="{% url 'accounts:become_seller' %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">ادامه به‌عنوان فروشنده شخصی</button>
+  </form>
+  <a class="btn btn-ghost" href="{% url 'shops:edit' %}">ساخت صفحه فروشگاه</a>
+</section>
+{% endblock %}

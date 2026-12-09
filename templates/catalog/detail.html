@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% load benq static seo %}
+{% block extra_head %}
+  {% for item in structured_data %}{% json_ld item %}{% endfor %}
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="مسیر صفحه">
+  <a href="{% url 'core:home' %}">خانه</a>
+  <span>/</span>
+  <a href="{% url 'catalog:list' %}">آگهی‌ها</a>
+  <span>/</span>
+  <a href="{% url 'catalog:list' %}?category={{ listing.category }}">{{ listing.get_category_display }}</a>
+  <span>/</span>
+  <a href="{% url 'catalog:list' %}?category={{ listing.category }}&brand={{ listing.brand.slug }}">{{ listing.brand.name }}</a>
+  <span>/</span>
+  <span>{{ listing.model_name }}</span>
+</nav>
+
+<section class="detail">
+  <div class="detail-top">
+    <div class="detail-media panel">
+      <div class="detail-media-actions">
+        {% if listing.status != "sold" and user.pk != listing.seller_id %}
+          {% if user.is_authenticated %}
+            <form method="post" action="{% url 'catalog:favorite_toggle' listing.slug %}" class="favorite-media-form">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="favorite-btn{% if is_favorite %} is-active{% endif %}"
+                data-tooltip="{% if is_favorite %}حذف از علاقه‌مندی{% else %}افزودن به علاقه‌مندی{% endif %}"
+                aria-pressed="{% if is_favorite %}true{% else %}false{% endif %}"
+                aria-label="{% if is_favorite %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="{% if is_favorite %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+            </form>
+          {% else %}
+            <a
+              class="favorite-btn"
+              href="{% url 'accounts:login' %}?next={{ request.path }}"
+              data-tooltip="افزودن به علاقه‌مندی"
+              aria-label="ورود برای افزودن به علاقه‌مندی‌ها">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </a>
+          {% endif %}
+        {% endif %}
+        <button
+          type="button"
+          class="share-btn"
+          data-share-open
+          data-tooltip="به اشتراک‌گذاری کالا"
+          data-share-url="{{ request.build_absolute_uri }}"
+          aria-haspopup="dialog"
+          aria-controls="share-dialog"
+          aria-label="اشتراک‌گذاری کالا">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="2.4"/>
+            <circle cx="6" cy="12" r="2.4"/>
+            <circle cx="18" cy="19" r="2.4"/>
+            <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="price-history-btn"
+          data-price-history-open
+          data-tooltip="نمودار قیمت"
+          data-price-history-url="{{ price_history_url }}"
+          aria-haspopup="dialog"
+          aria-controls="price-history-dialog"
+          aria-label="نمودار قیمت">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h16"/>
+            <path d="M5 15l4.2-4.2 3.1 3.1L19 7"/>
+            <path d="M15 7h4v4"/>
+          </svg>
+        </button>
+        {% if listing.category == "phone" %}
+        <button
+          type="button"
+          class="compare-icon"
+          data-compare-toggle
+          data-tooltip="مقایسه کالا"
+          data-slug="{{ listing.slug }}"
+          data-title="{{ listing.brand.name }} {{ listing.model_name }}"
+          data-price="{{ listing.price }}"
+          data-image="{% if listing.primary_image %}{{ listing.primary_image.image.url }}{% endif %}"
+          data-url="{{ listing.get_absolute_url }}"
+          aria-pressed="false"
+          aria-label="افزودن به مقایسه">
+          <img src="{% static 'img/reference_icon.svg' %}" alt="" width="46" height="26" decoding="async" aria-hidden="true">
+        </button>
+        {% endif %}
+      </div>
+      {% with images=listing.images.all %}
+        {% if images %}
+          <div class="slider" data-slider data-count="{{ images|length }}">
+            <div class="slider-stage">
+              {% for image in images %}
+                <figure class="slider-slide{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.counter0 }}">
+                  <button type="button" class="slider-zoom" data-lightbox-open="{{ forloop.counter0 }}" aria-label="بزرگ‌نمایی تصویر {{ forloop.counter|fa_digits }}">
+                    <img src="{{ image.image.url }}" alt="{{ listing.brand.name }} {{ listing.model_name }} - تصویر {{ forloop.counter|fa_digits }}" {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+                  </button>
+                </figure>
+              {% endfor %}
+              {% if images|length > 1 %}
+                <button class="slider-nav slider-prev" type="button" data-slider-prev aria-label="تصویر قبلی">‹</button>
+                <button class="slider-nav slider-next" type="button" data-slider-next aria-label="تصویر بعدی">›</button>
+              {% endif %}
+              {% if listing.is_featured %}<span class="badge badge-hot slider-badge">ویژه</span>{% endif %}
+            </div>
+            {% if images|length > 1 %}
+              <div class="slider-thumbs" role="tablist" aria-label="گالری تصاویر">
+                {% for image in images %}
+                  <button class="slider-thumb{% if forloop.first %} is-active{% endif %}" type="button" data-slider-goto="{{ forloop.counter0 }}" aria-label="نمایش تصویر {{ forloop.counter|fa_digits }}">
+                    <img src="{{ image.image.url }}" alt="" loading="lazy">
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="slider-stage slider-empty" style="--device: {{ listing.color_hex|safe_hex }}">
+            {% include "partials/device.html" with hex=listing.color_hex %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <aside class="seller-card detail-buy">
+      <p class="detail-brand">{{ listing.brand.name }}</p>
+      <h1 class="detail-title">{{ listing.model_name }}</h1>
+      {% if listing.model_name_en %}
+        <p class="detail-title-en" lang="en" dir="ltr">{{ listing.model_name_en }}</p>
+      {% endif %}
+      <p class="hint">{{ listing.get_condition_display }} · {{ listing.city }} · {{ listing.published_at|ago }}</p>
+      <div class="price-box">
+        <p class="price">{{ listing.price|fa_price }} <small>تومان</small></p>
+      </div>
+      <div class="features-box">
+        <p class="features-title">ویژگی‌ها</p>
+        <div class="detail-chips">
+          {% if listing.storage_gb %}
+            <span>{{ listing.storage_gb|fa_digits }} گیگابایت</span>
+            <span>{{ listing.ram_gb|fa_digits }} گیگابایت رم</span>
+          {% else %}
+            <span>{{ listing.accessories|default:"لوازم جانبی" }}</span>
+          {% endif %}
+          <span>{{ listing.color }}</span>
+        </div>
+      </div>
+      <div class="seller-box">
+        <p class="seller-name">
+          {% if listing.shop %}فروشگاه: <a href="{{ listing.shop.get_absolute_url }}">{{ listing.shop.name }}</a>{% else %}فروشنده شخصی{% endif %}
+        </p>
+        {% if seller_rating.count %}
+          <p class="seller-rating">
+            <span>امتیاز فروشنده:</span>
+            {{ seller_rating.average|stars }}
+            <strong>{{ seller_rating.average_text|fa_digits }}</strong>
+            <span class="hint">({{ seller_rating.count|fa_digits }} نظر)</span>
+          </p>
+        {% endif %}
+        {% if user.is_authenticated %}
+          <p class="phone-line">شماره فروشنده: <a href="tel:{{ listing.seller.phone }}">{{ listing.seller.phone|fa_digits }}</a></p>
+        {% else %}
+          <a class="btn btn-ghost btn-block" href="{% url 'accounts:login' %}?next={{ request.path }}">ورود برای دیدن شماره</a>
+        {% endif %}
+      </div>
+      {% if listing.status == "sold" %}
+        <p class="sold-note">این گوشی فروخته شده است.</p>
+      {% elif user.pk != listing.seller_id %}
+        <div class="buy-actions">
+          <div class="buy-primary">
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'orders:cart_add' listing.slug %}">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-block" type="submit">افزودن به سبد خرید</button>
+              </form>
+            {% else %}
+              <a class="btn btn-primary btn-block" href="{% url 'accounts:login' %}?next={{ request.path }}">ورود برای خرید</a>
+            {% endif %}
+          </div>
+          <div class="buy-secondary">
+            <a class="btn btn-ghost btn-block btn-action" href="{% url 'messaging:start' listing.slug %}">
+              <svg class="btn-icon icon-message" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              ارسال پیام
+            </a>
+          </div>
+        </div>
+      {% endif %}
+      {% if user.is_authenticated and user.pk == listing.seller_id %}
+        <div class="hero-actions">
+          <a class="btn btn-ghost" href="{% url 'catalog:edit' listing.slug %}">ویرایش</a>
+          <form method="post" action="{% url 'catalog:delete' listing.slug %}">
+            {% csrf_token %}
+            <button class="btn btn-ghost" type="submit" data-confirm="این آگهی حذف شود؟">حذف آگهی</button>
+          </form>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  <article class="panel detail-body">
+    <h2>مشخصات</h2>
+    <dl class="spec-grid">
+      {% if listing.storage_gb %}
+        <div><dt>حافظه</dt><dd>{{ listing.storage_gb|fa_digits }} گیگابایت</dd></div>
+        <div><dt>رم</dt><dd>{{ listing.ram_gb|fa_digits }} گیگابایت</dd></div>
+      {% else %}
+        <div><dt>نوع کالا</dt><dd>{{ listing.accessories|default:"لوازم جانبی" }}</dd></div>
+      {% endif %}
+      <div><dt>رنگ</dt><dd>{{ listing.color }}</dd></div>
+      <div><dt>وضعیت ظاهری</dt><dd>{{ listing.get_condition_display }}</dd></div>
+      {% if listing.storage_gb %}
+        <div><dt>باتری</dt><dd>{% if listing.battery_health %}{{ listing.battery_health|fa_digits }}٪{% else %}ثبت نشده{% endif %}</dd></div>
+        <div><dt>تعمیر</dt><dd>{{ listing.get_repair_status_display }}</dd></div>
+        <div><dt>رجیستری</dt><dd>{{ listing.get_registry_status_display }}</dd></div>
+      {% endif %}
+      <div><dt>شهر</dt><dd>{{ listing.city }}</dd></div>
+      {% if listing.storage_gb %}
+        <div><dt>لوازم همراه</dt><dd>{{ listing.accessories|default:"ثبت نشده" }}</dd></div>
+      {% endif %}
+      <div><dt>نوع فروشنده</dt><dd>{{ listing.get_seller_kind_display }}</dd></div>
+    </dl>
+    <h2>توضیحات</h2>
+    <div class="detail-copy">{{ listing.description|linebreaksbr }}</div>
+  </article>
+
+  <section class="panel detail-body" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">نظر خریداران درباره این فروشنده</h2>
+    {% if seller_rating.count %}
+      <div class="rating-summary">
+        <span class="rating-number">{{ seller_rating.average_text|fa_digits }}</span>
+        <div class="rating-summary-side">
+          {{ seller_rating.average|stars }}
+          <span class="hint">از ۵ · {{ seller_rating.count|fa_digits }} نظر</span>
+        </div>
+      </div>
+    {% endif %}
+    {% if seller_reviews %}
+      <ul class="review-list">
+        {% for review in seller_reviews %}
+          <li class="review-card">
+            <div class="review-head">
+              <span class="review-score">{{ review.rating|stars }} <strong>{{ review.rating|fa_digits }} از ۵</strong></span>
+              <time class="review-date" datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|fa_datetime }}</time>
+            </div>
+            <p class="review-comment">{{ review.comment|linebreaksbr }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="hint">هنوز نظری برای این فروشنده ثبت نشده است. پس از خرید و پرداخت، می‌توانید از صفحه سفارش امتیاز بدهید.</p>
+    {% endif %}
+  </section>
+
+  {% include "partials/product_rail.html" with listings=similar_listings title="کالاهای مشابه" rail_id="similar" %}
+  {% include "partials/product_rail.html" with listings=companion_listings title="در کنارش خریداری شده" rail_id="companion" %}
+</section>
+
+<dialog class="lightbox-dialog" id="lightbox-dialog" data-lightbox-dialog aria-label="گالری بزرگ‌نمایی">
+  <div class="lightbox-sheet">
+    <button type="button" class="lightbox-close" data-lightbox-close aria-label="بستن">×</button>
+    {% with images=listing.images.all %}
+      {% if images %}
+        <div class="lightbox-stage" data-lightbox-stage data-count="{{ images|length }}">
+          {% for image in images %}
+            <figure class="lightbox-slide{% if forloop.first %} is-active{% endif %}" data-lightbox-index="{{ forloop.counter0 }}">
+              <img src="{{ image.image.url }}" alt="{{ listing.brand.name }} {{ listing.model_name }} - تصویر {{ forloop.counter|fa_digits }}" loading="lazy">
+            </figure>
+          {% endfor %}
+          {% if images|length > 1 %}
+            <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="تصویر قبلی">‹</button>
+            <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="تصویر بعدی">›</button>
+          {% endif %}
+        </div>
+        <p class="lightbox-counter" data-lightbox-counter hidden></p>
+      {% endif %}
+    {% endwith %}
+  </div>
+</dialog>
+
+<dialog class="share-dialog" id="share-dialog" data-share-dialog>
+  <div class="share-sheet">
+    <header class="share-head">
+      <h2 id="share-dialog-title">اشتراک‌گذاری</h2>
+      <button type="button" class="share-close" data-share-close aria-label="بستن">×</button>
+    </header>
+    <p class="share-lead">این کالا را با دوستان خود به اشتراک بگذارید!</p>
+    <button type="button" class="share-copy-btn" data-share-copy>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="12" height="12" rx="2.2"/>
+        <path d="M4 16V6.5A2.5 2.5 0 0 1 6.5 4H16"/>
+      </svg>
+      <span data-share-copy-label>کپی کردن لینک</span>
+    </button>
+  </div>
+</dialog>
+
+<dialog class="price-history-dialog" id="price-history-dialog" data-price-history-dialog>
+  <div class="price-history-sheet">
+    <header class="price-history-head">
+      <div>
+        <p class="price-history-kicker">تاریخچه قیمت</p>
+        <h2 id="price-history-title">{{ listing.brand.name }} {{ listing.model_name }}</h2>
+      </div>
+      <button type="button" class="price-history-close" data-price-history-close aria-label="بستن">×</button>
+    </header>
+
+    <div class="price-history-ranges" role="tablist" aria-label="بازه زمانی" data-price-history-ranges>
+      <button type="button" class="price-history-range" data-range="7d" role="tab" aria-selected="false">۷ روز</button>
+      <button type="button" class="price-history-range is-active" data-range="30d" role="tab" aria-selected="true">۳۰ روز</button>
+      <button type="button" class="price-history-range" data-range="3m" role="tab" aria-selected="false">۳ ماه</button>
+      <button type="button" class="price-history-range" data-range="6m" role="tab" aria-selected="false">۶ ماه</button>
+      <button type="button" class="price-history-range" data-range="1y" role="tab" aria-selected="false">۱ سال</button>
+      <button type="button" class="price-history-range" data-range="all" role="tab" aria-selected="false">همه</button>
+    </div>
+
+    <div class="price-history-stats" data-price-history-stats hidden>
+      <div class="price-history-stat">
+        <span>قیمت فعلی</span>
+        <strong data-stat-current>—</strong>
+      </div>
+      <div class="price-history-stat">
+        <span>کمترین</span>
+        <strong data-stat-lowest>—</strong>
+      </div>
+      <div class="price-history-stat">
+        <span>بیشترین</span>
+        <strong data-stat-highest>—</strong>
+      </div>
+      <div class="price-history-stat" data-stat-change-wrap>
+        <span>تغییر بازه</span>
+        <strong data-stat-change>—</strong>
+      </div>
+    </div>
+
+    <div class="price-history-canvas-wrap" data-price-history-chart-wrap>
+      <canvas data-price-history-canvas aria-label="نمودار تغییر قیمت"></canvas>
+    </div>
+    <div class="price-history-empty" data-price-history-empty hidden>
+      <p>هنوز تاریخچه قیمتی موجود نیست.</p>
+    </div>
+    <p class="price-history-loading" data-price-history-loading hidden>در حال بارگذاری…</p>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/vendor/chart.umd.min.js' %}" nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'js/price-history.js' %}" nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'js/share.js' %}" nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'js/product-rail.js' %}" defer nonce="{{ csp_nonce }}"></script>
+{% endblock %}

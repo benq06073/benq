@@ -1,0 +1,12 @@
+---
+description: Always build BENQ product URLs with assign_listing_slug
+alwaysApply: true
+---
+
+# Product listing URLs
+
+- Every new `Listing` must get its public slug via `assign_listing_slug` from `apps.catalog.slugs` after the first save (when `pk` exists).
+- Pattern: `bq-{id:06d}-{brand}-{model}` (Latin), e.g. `bq-000016-samsung-galaxy-a56-256-8`.
+- Prefer `model_name_en` for the descriptive part; never invent Digikala prefixes (`dk-`, `acc-dk-`, raw dkp ids) in slugs.
+- Creation flow: `temporary_listing_slug()` → save → `assign_listing_slug(listing)` → `save(update_fields=["slug"])`.
+- Apply the same rule in views, panel, management commands, and seed/scripts.

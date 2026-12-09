@@ -1,0 +1,49 @@
+---
+description: Permanent Technical SEO standards for all BENQ development
+alwaysApply: true
+---
+
+# BENQ SEO (always on)
+
+Treat SEO as a mandatory part of every change. Full detail: `SEO_GUIDELINES.md`. Helpers: `apps/core/seo.py`, head blocks in `templates/base.html`.
+
+## Before finishing any task
+
+1. Check indexability impact (public vs private).
+2. Ensure new/changed public pages have unique title + meta description + absolute canonical.
+3. Do not move primary content behind client-only JS.
+4. Update sitemap/robots when adding or changing public routes.
+5. Preserve existing public URLs; if a URL must change, add a redirect.
+
+## New public page checklist
+
+- Set `seo_title`, `seo_description`, `seo_canonical`, `seo_robots` from the view (or equivalent template blocks).
+- One `h1`; semantic landmarks (`main`/`nav`/`section`/`article`).
+- Meaningful image `alt`; lazy-load below-the-fold; do not lazy-load LCP/hero image.
+- Add Schema.org JSON-LD when a clear type fits (`Product`, `BreadcrumbList`, `Organization`, `WebSite`, `Store`) via `structured_data` + `{% json_ld item %}`.
+- Register durable URLs in `apps/core/sitemaps.py`.
+- Add contextual internal links / breadcrumbs where appropriate.
+
+## Metadata & duplicates
+
+- Never ship duplicate titles/descriptions across distinct indexable URLs.
+- Faceted/search/sort noise: `noindex, follow` and canonical to the clean category/brand/list URL (`catalog_should_noindex` / `catalog_canonical_path`).
+- Private surfaces (accounts, orders, messages, panel, compare, favorites, create/edit): `noindex, nofollow`.
+
+## URLs
+
+- Listings: `assign_listing_slug` only (`bq-{id}-{brand}-{model}`); no Digikala/`dk-` prefixes.
+- Keep URLs readable and stable; query landings for `category` / `brand` are OK when canonicalized.
+- Absolute links in canonical/OG/sitemap must use `SITE_URL` helpers (`absolute_url` / `site_origin`).
+
+## Performance
+
+- Prefer SSR for indexable HTML.
+- Avoid unnecessary JS/CSS and layout shift.
+- Defer non-critical scripts; keep third-party tags minimal.
+
+## Hard no
+
+- Fake reviews, ratings, prices, availability, or business facts in schema/meta.
+- Accidental indexing of admin/panel/API/private pages.
+- Keyword stuffing or auto-generated thin duplicate content.

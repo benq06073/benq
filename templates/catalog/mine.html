@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}داشبورد فروشنده | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>داشبورد فروشنده</h1>
+  <div class="dash-actions">
+    <a class="btn btn-ghost" href="{% url 'messaging:inbox' %}">
+      پیام‌ها{% if unread_messages_count %} <span class="nav-badge">{{ unread_messages_count|fa_digits }}</span>{% endif %}
+    </a>
+    <a class="btn btn-ghost" href="{% url 'orders:sales' %}">فروش‌ها</a>
+    <a class="btn btn-primary" href="{% url 'catalog:create' %}">آگهی جدید</a>
+  </div>
+</div>
+
+{% if shop %}
+  <section class="panel dash-shop">
+    <p>وضعیت فروشگاه: <strong class="status-pill status-{{ shop.status }}">{{ shop.get_status_display }}</strong></p>
+    {% if shop.status == "pending" %}
+      <p class="hint">تا تأیید مدیریت، آگهی‌های شما منتشر نمی‌شوند.</p>
+    {% elif shop.status == "blocked" %}
+      <p class="hint">فروشگاه مسدود است و امکان ثبت یا انتشار آگهی ندارد.</p>
+    {% endif %}
+    <a href="{% url 'shops:edit' %}">ویرایش اطلاعات فروشگاه</a>
+  </section>
+{% endif %}
+
+<nav class="dash-stats" aria-label="فیلتر وضعیت آگهی‌ها">
+  {% for stat in stats %}
+    <a class="dash-stat{% if stat.key == active %} is-active{% endif %}" href="?status={{ stat.key }}">
+      <strong>{{ stat.count|fa_digits }}</strong>
+      <span>{{ stat.label }}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+{% if listings %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>مدل</th><th>وضعیت</th><th>قیمت</th><th>گفتگوها</th><th>عملیات</th></tr>
+      </thead>
+      <tbody>
+        {% for listing in listings %}
+          <tr>
+            <td>
+              <a href="{{ listing.get_absolute_url }}">{{ listing.brand.name }} {{ listing.model_name }}</a>
+              <small class="hint">{{ listing.storage_gb|fa_digits }} گیگابایت · {{ listing.color }}</small>
+            </td>
+            <td><span class="status-pill status-{{ listing.status }}">{{ listing.get_status_display }}</span></td>
+            <td>{{ listing.price|fa_price }} تومان</td>
+            <td>{{ listing.conversation_count|fa_digits }}</td>
+            <td class="row-actions">
+              {% if listing.status != "sold" %}
+                <a href="{% url 'catalog:edit' listing.slug %}">ویرایش</a>
+              {% endif %}
+              {% if listing.status == "published" %}
+                <form method="post" action="{% url 'catalog:mark_sold' listing.slug %}">
+                  {% csrf_token %}
+                  <button class="link-button" type="submit" data-confirm="این آگهی فروخته شده ثبت شود؟">ثبت فروخته‌شده</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty">
+    {% if active == "all" %}
+      هنوز آگهی ثبت نکرده‌اید.
+    {% else %}
+      آگهی‌ای در این بخش وجود ندارد.
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

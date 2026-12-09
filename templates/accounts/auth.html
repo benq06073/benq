@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ seo_title|default:"ورود | ثبت‌نام | BENQ" }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    {% if step == "phone" %}
+      <h1>ورود | ثبت‌نام</h1>
+      <p class="hint">شماره موبایل خود را وارد کنید.</p>
+      <form class="stack-form" method="post">
+        {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <input type="hidden" name="action" value="continue">
+        {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        {% for field in form %}
+          {% include "partials/field.html" %}
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">ادامه</button>
+      </form>
+    {% elif step == "password" %}
+      <h1>ورود</h1>
+      <p class="hint">رمز عبور حساب <strong dir="ltr">{{ phone }}</strong> را وارد کنید.</p>
+      <form class="stack-form" method="post">
+        {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <input type="hidden" name="action" value="continue">
+        {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        {% for field in form %}
+          {% include "partials/field.html" %}
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">ورود</button>
+      </form>
+      <p><a href="{% url 'accounts:password_reset' %}">رمز عبور را فراموش کرده‌ام</a></p>
+      <p>
+        <a href="{% url 'accounts:login' %}?reset=1{% if next_url %}&next={{ next_url|urlencode }}{% endif %}">تغییر شماره</a>
+      </p>
+    {% else %}
+      <h1>ثبت‌نام</h1>
+      <p class="hint">حسابی با شماره <strong dir="ltr">{{ phone }}</strong> پیدا نشد. مشخصات را کامل کنید.</p>
+      <form class="stack-form" method="post">
+        {% csrf_token %}
+        {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+        <input type="hidden" name="action" value="continue">
+        {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        {% for field in form %}
+          {% if field.name != "role" and field.name != "shop_name" %}
+            {% include "partials/field.html" %}
+          {% endif %}
+        {% endfor %}
+        <fieldset class="field">
+          <legend>نوع حساب</legend>
+          <div class="role-grid">
+            {% for value, label in form.role.field.choices %}
+              <label class="role">
+                <input type="radio" name="role" value="{{ value }}" {% if form.role.value == value or not form.role.value and forloop.first %}checked{% endif %}>
+                <strong>{{ label }}</strong>
+              </label>
+            {% endfor %}
+          </div>
+          {% for error in form.role.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </fieldset>
+        <div class="shop-only">
+          {% include "partials/field.html" with field=form.shop_name %}
+        </div>
+        <noscript><style>.shop-only { display: block; }</style></noscript>
+        <button class="btn btn-primary" type="submit">ساخت حساب</button>
+      </form>
+      <p>
+        <a href="{% url 'accounts:login' %}?reset=1{% if next_url %}&next={{ next_url|urlencode }}{% endif %}">تغییر شماره</a>
+      </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

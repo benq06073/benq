@@ -1,0 +1,49 @@
+---
+description: Permanent application security rules for BENQ (Django)
+alwaysApply: true
+---
+
+# BENQ Security (always on)
+
+Treat security as mandatory on every change. Full policy: `SECURITY.md`. Deploy notes: `docs/DEPLOYMENT.md`.
+
+## Before implementing
+
+1. Identify untrusted inputs and sensitive assets (PII, payments, sessions, uploads, OTP).
+2. Decide authn + object-level authz (owner / participant / staff capability / superuser).
+3. Prefer framework primitives (ORM, forms, CSRF middleware, password hashers, Django permissions).
+4. Review impact on CSP, rate limits, audit logs, and production settings before changing models, auth, permissions, or deploy config.
+
+## Coding rules
+
+- Validate on the server; never trust browser checks alone.
+- No string-built SQL, shell, or file paths from user input.
+- Templates: rely on auto-escape; avoid `|safe` / `mark_safe` for user content.
+- JS: no `innerHTML` with user/listing data — use `textContent` / `createElement`.
+- No new inline `<script>` or `onclick=` handlers; use external JS + CSP nonces (`nonce="{{ csp_nonce }}"`).
+- Uploads: JPG/PNG/WEBP only for listings/logos; never accept scriptable SVG uploads.
+- Secrets only via env (`SECRET_KEY`, DB, Zarinpal, SMS_*); never commit or embed in frontend.
+- Do not weaken CSRF, HTTPS cookies, throttles, CSP, OTP checks, or panel/Admin lock-downs without explicit approval.
+- Payment/order status changes must use service-layer flows, not free Admin `list_editable`.
+- Staff panel access ≠ sensitive capabilities. Refund / export / payment reverify / user management require `panel.*` permissions; never auto-grant them.
+- Users must not be able to escalate their own privileges; capability checks belong on the backend (403), not only hidden UI.
+- Log sensitive admin actions via panel audit helpers.
+- WebSockets: re-check auth/participant and rate-limit messages.
+- OTP codes: never log, never return in responses, never store plaintext; keep enumeration-safe messaging.
+- When adding dependencies: update `requirements.txt` + regenerate `requirements.lock`, run `pip-audit`.
+
+## Settings / deploy
+
+- `manage.py` → development; `wsgi.py` / `asgi.py` → production default (`config.settings.production`).
+- Production: `DEBUG=False`, PostgreSQL, non-sandbox payments, HSTS/nosniff/secure cookies, explicit `ALLOWED_HOSTS`.
+- CSP defaults to enforced (`CSP_ENFORCE=True`); use report-only only for temporary debugging.
+- Media via nginx with `X-Content-Type-Options: nosniff` and restrictive CSP.
+- Do not modify live production infra, rotate real credentials, or grant sensitive roles without explicit user approval.
+
+## Before finishing a task
+
+- Authz regression check for affected routes (including panel capabilities)
+- XSS/upload/secret/CSP scan of the diff
+- Add or update tests for authz, throttling, validators, OTP, CSP headers, or payment boundaries when touched
+- Do not claim tests passed unless executed
+- Do not claim CSP is enforced unless headers verified with `CSP_ENFORCE=True`

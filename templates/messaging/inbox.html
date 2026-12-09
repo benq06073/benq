@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}پیام‌ها | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>پیام‌ها</h1>
+  <a class="btn btn-ghost" href="{% url 'catalog:mine' %}">داشبورد فروشنده</a>
+</div>
+
+{% if conversations %}
+  <ul class="conv-list">
+    {% for conv in conversations %}
+      <li>
+        <a class="conv-item{% if conv.unread %} is-unread{% endif %}" href="{% url 'messaging:detail' conv.pk %}">
+          <div class="conv-main">
+            <strong>{{ conv.listing.brand.name }} {{ conv.listing.model_name }}</strong>
+            <span class="hint">
+              {% if conv.buyer_id == user.pk %}
+                فروشنده: {{ conv.seller.display_name }}
+              {% else %}
+                خریدار: {{ conv.buyer.display_name }}
+              {% endif %}
+            </span>
+            <p class="conv-last">{{ conv.last_body|default:"هنوز پیامی نیست"|truncatechars:90 }}</p>
+          </div>
+          <div class="conv-meta">
+            <time class="hint">{{ conv.updated_at|ago }}</time>
+            {% if conv.unread %}<span class="nav-badge">{{ conv.unread|fa_digits }}</span>{% endif %}
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <div class="empty">
+    هنوز گفتگویی ندارید. از صفحه آگهی گوشی، دکمه «ارسال پیام به فروشنده» را بزنید.
+  </div>
+{% endif %}
+{% endblock %}

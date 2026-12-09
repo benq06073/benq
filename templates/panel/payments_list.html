@@ -1,0 +1,38 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}پرداخت‌ها{% endblock %}
+{% block content %}
+<div class="panel-title"><h1>مدیریت پرداخت‌ها</h1></div>
+
+<section class="pn-cards">
+  {% for item in summary %}
+    <div class="pn-card"><span class="pn-label">{{ item.label }}</span><strong>{{ item.count|fa_digits }}</strong><small>{{ item.amount|fa_price }} تومان</small></div>
+  {% endfor %}
+</section>
+
+{% include "panel/_filters.html" %}
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>کد تراکنش</th><th>سفارش</th><th>درگاه</th><th class="num">مبلغ (تومان)</th><th>وضعیت</th><th>شماره پیگیری</th><th>زمان</th></tr></thead>
+      <tbody>
+        {% for payment in page %}
+          <tr>
+            <td><a href="{% url 'panel:payment_detail' payment.pk %}" dir="ltr">{{ payment.authority }}</a></td>
+            <td><a href="{% url 'panel:order_detail' payment.order.number %}">{{ payment.order.number }}</a><small>{{ payment.order.get_status_display }}</small></td>
+            <td>{{ payment.gateway }}</td>
+            <td class="num">{{ payment.amount|fa_price }}</td>
+            <td><span class="status-pill status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+            <td dir="ltr">{{ payment.ref_id|default:"—" }}</td>
+            <td>{{ payment.created_at|fa_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">پرداختی پیدا نشد.</div>
+{% endif %}
+{% endblock %}

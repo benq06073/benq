@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ورود | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card">
+    <h1>ورود</h1>
+    <form class="stack-form" method="post">
+      {% csrf_token %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+      {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      {% for field in form %}
+        {% include "partials/field.html" %}
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">ورود</button>
+    </form>
+    <p><a href="{% url 'accounts:password_reset' %}">رمز عبور را فراموش کرده‌ام</a></p>
+    <p>حساب ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام</a></p>
+  </div>
+</section>
+{% endblock %}

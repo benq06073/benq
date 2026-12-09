@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}علاقه‌مندی‌ها | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>علاقه‌مندی‌ها</h1>
+  <p>{{ page.paginator.count|fa_digits }} آگهی</p>
+</div>
+{% if page.paginator.count %}
+  <div class="cards cards-page">
+    {% for favorite in page %}
+      {% with listing=favorite.listing %}
+        {% include "partials/listing_card.html" %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="pager" aria-label="صفحه‌ها">
+      {% if page.has_previous %}<a href="{% page_query page=page.previous_page_number %}">قبلی</a>{% endif %}
+      <span>صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>
+      {% if page.has_next %}<a href="{% page_query page=page.next_page_number %}">بعدی</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    هنوز آگهی‌ای را به علاقه‌مندی‌ها اضافه نکرده‌اید.
+    <a href="{% url 'catalog:list' %}">مشاهده آگهی‌ها</a>
+  </div>
+{% endif %}
+{% endblock %}

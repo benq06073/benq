@@ -1,0 +1,39 @@
+{% load static benq content %}
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a class="logo" href="{% url 'core:home' %}" aria-label="BENQ">
+        <img class="logo-horizontal" src="{% static 'img/logo-horizontal-on-dark.png' %}?v={{ STATIC_REV }}" width="149" height="37" alt="BENQ" decoding="async">
+      </a>
+      <p>{% site_text "footer_about" %}</p>
+    </div>
+    <div>
+      <strong>دسترسی</strong>
+      <ul>
+        <li><a href="{% url 'catalog:list' %}">آگهی‌ها</a></li>
+        <li><a href="{% url 'shops:list' %}">فروشگاه‌ها</a></li>
+        <li><a href="{% url 'catalog:create' %}">ثبت آگهی</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'accounts:profile' %}">حساب من</a></li>
+        {% else %}
+          <li><a href="{% url 'accounts:login' %}">ورود</a></li>
+        {% endif %}
+        {% if PWA_ENABLED %}
+          <li data-pwa-install hidden>
+            <button type="button" class="footer-pwa-install" data-pwa-install-trigger>نصب اپلیکیشن</button>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+    <div>
+      <strong>ارتباط</strong>
+      <ul>
+        <li>{% site_text "footer_email" %}</li>
+        <li>{% site_text "footer_support" %}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    {% now "Y" as year %}BENQ {{ year|fa_digits }} · بازار موبایل کارکرده
+  </div>
+</footer>

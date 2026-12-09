@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static benq %}
+{% block title %}گفتگو درباره {{ listing.model_name }} | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="chat-page">
+  <header class="chat-head panel">
+    <div>
+      <a class="chat-listing" href="{{ listing.get_absolute_url }}">{{ listing.brand.name }} {{ listing.model_name }}</a>
+      <p class="hint">
+        گفتگو با {{ other_party.display_name }}
+        ({% if other_party.pk == conversation.seller_id %}فروشنده{% else %}خریدار{% endif %})
+      </p>
+    </div>
+    <span class="conn-status" data-chat-status>در حال اتصال…</span>
+  </header>
+
+  <div class="chat-box panel" data-chat data-conversation-id="{{ conversation.pk }}" data-user-id="{{ request.user.pk }}">
+    <div class="chat-log" data-chat-log>
+      {% for message in chat_messages %}
+        <div class="chat-msg {% if message.sender_id == request.user.pk %}is-mine{% else %}is-theirs{% endif %}" data-sender-id="{{ message.sender_id }}">
+          <p class="chat-body">{{ message.body|linebreaksbr }}</p>
+          <time class="chat-time">{{ message.sender.display_name }} · {{ message.created_at|fa_datetime }}</time>
+        </div>
+      {% empty %}
+        <p class="empty chat-empty" data-chat-empty>هنوز پیامی رد و بدل نشده است. اولین پیام را بفرستید.</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" class="chat-form" data-chat-form>
+      {% csrf_token %}
+      {% for error in form.body.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      <textarea name="body" rows="2" maxlength="2000" required placeholder="پیام خود را بنویسید…" aria-label="متن پیام">{{ form.body.value|default:"" }}</textarea>
+      <button class="btn btn-primary" type="submit">ارسال</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/chat.js' %}" nonce="{{ csp_nonce }}"></script>
+{% endblock %}

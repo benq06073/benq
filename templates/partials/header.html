@@ -1,0 +1,144 @@
+{% load static %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="{% url 'core:home' %}" aria-label="BENQ">
+      <img class="logo-horizontal" src="{% static 'img/logo-horizontal-on-dark.png' %}?v={{ STATIC_REV }}" width="149" height="37" alt="BENQ" decoding="async">
+    </a>
+    <div class="search-wrap" data-search-wrap>
+      <form class="search" role="search" method="get" action="{% url 'catalog:list' %}" data-search-form>
+        <label class="sr-only" for="site-q">جست‌وجو</label>
+        <input id="site-q" name="q" type="search" placeholder="مدل، برند یا شهر را جست‌وجو کنید" value="{{ request.GET.q }}" data-search-input autocomplete="off" aria-autocomplete="list" aria-controls="search-suggest" aria-expanded="false">
+        <button type="submit">جست‌وجو</button>
+      </form>
+      <div class="search-suggest" id="search-suggest" data-search-suggest hidden>
+        <section class="search-suggest-section" data-search-recent-section hidden>
+          <div class="search-suggest-head">
+            <h3>جستجوهای اخیر</h3>
+            <button type="button" class="search-suggest-clear" data-search-clear>پاک کردن</button>
+          </div>
+          <div class="search-suggest-chips" data-search-recent></div>
+        </section>
+        {% if popular_searches %}
+          <section class="search-suggest-section">
+            <div class="search-suggest-head">
+              <h3>جستجوهای پرطرفدار</h3>
+            </div>
+            <div class="search-suggest-chips">
+              {% for term in popular_searches %}
+                <a class="search-chip search-chip-popular" href="{% url 'catalog:list' %}?q={{ term|urlencode }}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 17l5-5 3.5 3.5L20 7"/>
+                    <path d="M14 7h6v6"/>
+                  </svg>
+                  <span>{{ term }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">منو</button>
+    <nav class="site-nav" id="site-nav">
+      <div class="catalog-menu">
+        <button
+          class="catalog-toggle{% if request.resolver_match.url_name == 'list' %} is-active{% endif %}"
+          type="button"
+          aria-expanded="false"
+          aria-haspopup="true"
+          aria-controls="catalog-menu-panel">
+          دسته‌بندی کالاها
+          <svg class="account-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="catalog-panel" id="catalog-menu-panel">
+          <div class="catalog-branch">
+            <button
+              type="button"
+              class="catalog-branch-toggle{% if request.GET.category == 'phone' %} is-active{% endif %}"
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-controls="catalog-phone-brands">
+              <span>گوشی</span>
+              <svg class="catalog-branch-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <div class="catalog-brands" id="catalog-phone-brands">
+              <a class="{% if request.GET.category == 'phone' and not request.GET.brand %}is-active{% endif %}" href="{% url 'catalog:list' %}?category=phone">همه گوشی‌ها</a>
+              {% for brand in nav_brands %}
+                <a class="{% if request.GET.category == 'phone' and request.GET.brand == brand.slug %}is-active{% endif %}" href="{% url 'catalog:list' %}?category=phone&brand={{ brand.slug }}">{{ brand.name }}</a>
+              {% endfor %}
+            </div>
+          </div>
+          <a class="catalog-leaf{% if request.GET.category == 'accessory' %} is-active{% endif %}" href="{% url 'catalog:list' %}?category=accessory">لوازم جانبی</a>
+        </div>
+      </div>
+      <a class="{% if request.resolver_match.namespace == 'shops' %}is-active{% endif %}" href="{% url 'shops:list' %}">فروشگاه‌ها</a>
+      {% if user.is_authenticated %}
+      <div class="account-menu">
+        <button class="account-toggle{% if request.resolver_match.namespace == 'accounts' or request.resolver_match.namespace == 'messaging' or request.resolver_match.namespace == 'orders' or request.resolver_match.url_name == 'favorites' %} is-active{% endif %}" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu-list">
+          <svg class="account-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          حساب من
+          {% if unread_messages_count or cart_count %}<span class="nav-badge">{{ unread_messages_count|add:cart_count }}</span>{% endif %}
+          <svg class="account-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="account-dropdown" id="account-menu-list">
+          <a class="{% if request.resolver_match.namespace == 'accounts' %}is-active{% endif %}" href="{% url 'accounts:profile' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>حساب من</span>
+          </a>
+          <a href="{% url 'orders:cart' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.3L21 8H7"/></svg>
+            <span>سبد خرید</span>
+            {% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
+          </a>
+          <a href="{% url 'catalog:mine' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 5.5h2"/><circle cx="12" cy="17.5" r="1"/></svg>
+            <span>آگهی‌های من</span>
+          </a>
+          <a class="{% if request.resolver_match.namespace == 'messaging' %}is-active{% endif %}" href="{% url 'messaging:inbox' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 3V5z"/></svg>
+            <span>پیام‌ها</span>
+            {% if unread_messages_count %}<span class="nav-badge">{{ unread_messages_count }}</span>{% endif %}
+          </a>
+          <a class="{% if request.resolver_match.namespace == 'orders' %}is-active{% endif %}" href="{% url 'orders:list' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 12 3l9 5.5v9L12 23 3 17.5v-9z"/><path d="M12 12v11"/><path d="M3 8.5l9 5.5 9-5.5"/></svg>
+            <span>سفارش‌ها</span>
+          </a>
+          <a href="{% url 'orders:sales' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 7-8"/><path d="M14 7h6v6"/></svg>
+            <span>فروش‌ها</span>
+          </a>
+          <a class="{% if request.resolver_match.url_name == 'favorites' %}is-active{% endif %}" href="{% url 'catalog:favorites' %}">
+            <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.2A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 9.2 5.6C19 15.6 12 20 12 20z"/></svg>
+            <span>علاقه‌مندی‌ها</span>
+          </a>
+          {% if user.role == "shop" %}
+            <a href="{% url 'shops:dashboard' %}">
+              <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-7h4v7"/></svg>
+              <span>فروشگاه من</span>
+            </a>
+          {% endif %}
+          {% if user.is_staff %}
+            <a href="{% url 'panel:dashboard' %}">
+              <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>پنل مدیریت</span>
+            </a>
+          {% endif %}
+          <hr class="account-divider">
+          <form class="account-logout" method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit">
+              <svg class="account-item-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 3v18"/></svg>
+              <span>خروج</span>
+            </button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <a class="account-login-link{% if request.resolver_match.namespace == 'accounts' %} is-active{% endif %}" href="{% url 'accounts:login' %}">
+        <svg class="account-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        ورود | ثبت‌نام
+      </a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

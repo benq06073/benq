@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load benq seo %}
+{% block extra_head %}
+  {% for item in structured_data %}{% json_ld item %}{% endfor %}
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="مسیر صفحه">
+  <a href="{% url 'core:home' %}">خانه</a>
+  <span>/</span>
+  <span>فروشگاه‌ها</span>
+</nav>
+<div class="section-head">
+  <h1>فروشگاه‌های موبایل</h1>
+</div>
+{% if shops %}
+  <div class="shop-grid">
+    {% for shop in shops %}
+      <a class="shop-card" href="{{ shop.get_absolute_url }}">
+        <span class="monogram">{{ shop.name|first }}</span>
+        <span>
+          <h3>{{ shop.name }}</h3>
+          <p>{{ shop.city }} · {{ shop.product_count|fa_digits }} محصول</p>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">هنوز فروشگاه تأییدشده‌ای ثبت نشده است.</div>
+{% endif %}
+{% endblock %}

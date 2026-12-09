@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}صفحه فروشگاه | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{% if shop %}ویرایش فروشگاه{% else %}ساخت فروشگاه{% endif %}</h1>
+  {% if shop %}<p>وضعیت فعلی: {{ shop.get_status_display }}</p>{% endif %}
+  <form class="stack-form" method="post">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    {% for field in form %}
+      {% include "partials/field.html" %}
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">ذخیره</button>
+  </form>
+</section>
+{% endblock %}

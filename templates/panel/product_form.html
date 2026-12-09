@@ -1,0 +1,89 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <h1>{{ title }}</h1>
+  <div class="pn-actions">
+    {% if listing %}<a class="btn btn-ghost btn-sm" href="{{ listing.get_absolute_url }}" target="_blank" rel="noopener">مشاهده در سایت</a>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel:products' %}">بازگشت به فهرست</a>
+  </div>
+</div>
+
+<section class="panel">
+  <form method="post" class="pn-form" novalidate{% if not listing %} enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<div class="alert alert-error">{{ error }}</div>{% endfor %}
+    <div class="pn-form-cols">
+      {% for field in form %}
+        {% if field.field.widget.input_type == "checkbox" %}
+          <div class="field field-checkbox">
+            {{ field }}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% else %}
+          {% include "partials/field.html" %}
+        {% endif %}
+      {% endfor %}
+    </div>
+    <datalist id="city-options">{% for city in form.city_options %}<option value="{{ city }}">{% endfor %}</datalist>
+    <datalist id="color-options">{% for color in form.color_options %}<option value="{{ color }}">{% endfor %}</datalist>
+    {% if not listing %}
+      <div class="field">
+        <label for="id_images">تصویرها</label>
+        <input class="control" id="id_images" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple>
+        <small class="hint">حداکثر ۶ تصویر JPG، PNG یا WEBP تا ۵ مگابایت. تصویر اول، تصویر اصلی است.</small>
+      </div>
+    {% endif %}
+    <div class="pn-actions">
+      <button class="btn btn-primary" type="submit">ذخیره</button>
+      <a class="btn btn-ghost" href="{% url 'panel:products' %}">انصراف</a>
+    </div>
+  </form>
+</section>
+
+{% if listing %}
+  <section class="panel pn-section">
+    <h2>مدیریت تصویرها</h2>
+    {% if images %}
+      <div class="pn-images">
+        {% for image in images %}
+          <div class="pn-image{% if forloop.first %} is-cover{% endif %}">
+            <img src="{{ image.image.url }}" alt="تصویر {{ forloop.counter|fa_digits }}">
+            <div class="hint" style="text-align:center">{% if forloop.first %}تصویر اصلی{% else %}تصویر {{ forloop.counter|fa_digits }}{% endif %}</div>
+            <div class="pn-actions">
+              <form method="post" action="{% url 'panel:product_images' listing.pk %}">{% csrf_token %}<input type="hidden" name="image_id" value="{{ image.pk }}"><input type="hidden" name="action" value="up"><button class="btn btn-ghost" type="submit" title="جلوتر" {% if forloop.first %}disabled{% endif %}>→</button></form>
+              <form method="post" action="{% url 'panel:product_images' listing.pk %}">{% csrf_token %}<input type="hidden" name="image_id" value="{{ image.pk }}"><input type="hidden" name="action" value="down"><button class="btn btn-ghost" type="submit" title="عقب‌تر" {% if forloop.last %}disabled{% endif %}>←</button></form>
+              {% if not forloop.first %}
+                <form method="post" action="{% url 'panel:product_images' listing.pk %}">{% csrf_token %}<input type="hidden" name="image_id" value="{{ image.pk }}"><input type="hidden" name="action" value="cover"><button class="btn btn-ghost" type="submit">اصلی</button></form>
+              {% endif %}
+              <form method="post" action="{% url 'panel:product_images' listing.pk %}">{% csrf_token %}<input type="hidden" name="image_id" value="{{ image.pk }}"><input type="hidden" name="action" value="delete"><button class="btn btn-danger" type="submit" data-confirm="این تصویر حذف شود؟">حذف</button></form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pn-empty">هنوز تصویری ندارد.</div>
+    {% endif %}
+    <form method="post" action="{% url 'panel:product_images' listing.pk %}" enctype="multipart/form-data" class="pn-toolbar" style="margin-top:1rem">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="upload">
+      <div class="field">
+        <label for="upload_images">افزودن تصویر (جمعاً حداکثر ۶ تصویر)</label>
+        <input class="control" id="upload_images" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple required>
+      </div>
+      <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">بارگذاری</button></div>
+    </form>
+  </section>
+
+  <section class="panel pn-section">
+    <h2>حذف محصول</h2>
+    <p class="hint">با حذف محصول، تصویرهای آن هم پاک می‌شوند. سفارش‌های قبلی همچنان با عنوان و قیمت ثبت‌شده نگه‌داری می‌شوند. برای پنهان کردن موقت، وضعیت را «پیش‌نویس» کنید.</p>
+    <form method="post" action="{% url 'panel:product_delete' listing.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit" data-confirm="این محصول برای همیشه حذف شود؟">حذف محصول</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

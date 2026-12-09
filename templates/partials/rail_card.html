@@ -1,0 +1,14 @@
+{% load benq %}
+<a class="rail-card" href="{{ listing.get_absolute_url }}">
+  <div class="rail-card-media" style="--device: {{ listing.color_hex|safe_hex }}">
+    {% if listing.primary_image %}
+      <img src="{{ listing.primary_image.image.url }}" alt="{{ listing.brand.name }} {{ listing.model_name }}" loading="lazy" decoding="async">
+    {% else %}
+      {% include "partials/device.html" with hex=listing.color_hex %}
+    {% endif %}
+  </div>
+  <div class="rail-card-body">
+    <p class="rail-card-title">{{ listing.brand.name }} {{ listing.model_name }}</p>
+    <p class="rail-card-price">{{ listing.price|fa_price }} <small>تومان</small></p>
+  </div>
+</a>

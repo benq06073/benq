@@ -1,0 +1,140 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}سفارش {{ order.number }}{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>سفارش {{ order.number }}</h1>
+    <span class="pn-sub">ثبت‌شده در {{ order.created_at|fa_datetime }}</span>
+  </div>
+  <div class="pn-actions">
+    <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel:orders' %}">بازگشت به فهرست</a>
+  </div>
+</div>
+
+{% if order.status == "conflict" %}
+  <div class="pn-warn">پرداخت دریافت شده اما آگهی پیش از آن در دسترس نبوده است. وجه را از پنل درگاه پرداخت به خریدار بازگردانید و سپس «ثبت بازپرداخت» را بزنید.</div>
+{% endif %}
+
+<div class="pn-grid-2">
+  <section class="panel pn-section">
+    <h2>اقلام و مبلغ</h2>
+    <div class="table-wrap"><table class="pn-table">
+      <thead><tr><th>قلم</th><th>فروشنده</th><th class="num">قیمت (تومان)</th></tr></thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{% if item.listing %}<a href="{% url 'panel:product_edit' item.listing.pk %}">{{ item.title }}</a>{% else %}{{ item.title }}<small>(آگهی حذف شده)</small>{% endif %}</td>
+            <td>{% if item.seller %}<a href="{% url 'panel:user_detail' item.seller.pk %}" dir="ltr">{{ item.seller.phone }}</a>{% else %}—{% endif %}</td>
+            <td class="num">{{ item.price|fa_price }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        {% if order.discount_amount %}
+          <tr><td colspan="2">مبلغ اقلام</td><td class="num">{{ order.subtotal|fa_price }}</td></tr>
+          <tr><td colspan="2">تخفیف {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</td><td class="num">-{{ order.discount_amount|fa_price }}</td></tr>
+        {% endif %}
+        <tr><td colspan="2">مبلغ قابل پرداخت</td><td class="num">{{ order.total|fa_price }}</td></tr>
+      </tfoot>
+    </table></div>
+  </section>
+
+  <section class="panel pn-section">
+    <h2>خریدار و نشانی</h2>
+    <dl class="pn-kv">
+      <dt>حساب خریدار</dt><dd><a href="{% url 'panel:user_detail' order.buyer.pk %}" dir="ltr">{{ order.buyer.phone }}</a></dd>
+      <dt>گیرنده</dt><dd>{{ order.recipient_name }}</dd>
+      <dt>تلفن گیرنده</dt><dd dir="ltr" style="text-align:end">{{ order.phone }}</dd>
+      <dt>شهر</dt><dd>{{ order.city }}</dd>
+      <dt>نشانی</dt><dd>{{ order.address }}</dd>
+      <dt>زمان پرداخت</dt><dd>{% if order.paid_at %}{{ order.paid_at|fa_datetime }}{% else %}—{% endif %}</dd>
+    </dl>
+  </section>
+</div>
+
+<div class="pn-grid-2">
+  <section class="panel pn-section">
+    <h2>وضعیت ارسال</h2>
+    {% if order.status == "paid" %}
+      <p>وضعیت فعلی: <span class="status-pill status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span>
+        {% if order.tracking_code %} · کد رهگیری: <span dir="ltr">{{ order.tracking_code }}</span>{% endif %}</p>
+      <form method="post" action="{% url 'panel:order_action' order.number %}" class="pn-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="shipping">
+        {% for field in shipping_form %}{% include "partials/field.html" %}{% endfor %}
+        <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">ثبت وضعیت ارسال</button></div>
+      </form>
+    {% else %}
+      <p class="hint">وضعیت ارسال فقط برای سفارش پرداخت‌شده قابل مدیریت است.</p>
+    {% endif %}
+    {% if order.shipping_events.all %}
+      <h2 style="margin-top:1.2rem">تاریخچه</h2>
+      <ul class="pn-timeline">
+        {% for event in order.shipping_events.all %}
+          <li>
+            <span class="status-pill status-{{ event.status }}">{{ event.get_status_display }}</span>
+            <small>{{ event.created_at|fa_datetime }}{% if event.created_by %} · {{ event.created_by.display_name }}{% endif %}{% if event.tracking_code %} · <span dir="ltr">{{ event.tracking_code }}</span>{% endif %}{% if event.note %} · {{ event.note }}{% endif %}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </section>
+
+  <section class="panel pn-section">
+    <h2>مدیریت سفارش</h2>
+    <div class="pn-actions">
+      {% if order.status == "pending_payment" %}
+        <form method="post" action="{% url 'panel:order_action' order.number %}">
+          {% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-danger btn-sm" type="submit" data-confirm="سفارش لغو شود؟ آگهی‌ها برای خرید آزاد می‌شوند.">لغو سفارش</button>
+        </form>
+      {% endif %}
+      {% if can_refund_orders %}
+        {% if order.status == "paid" or order.status == "conflict" %}
+        <form method="post" action="{% url 'panel:order_action' order.number %}">
+          {% csrf_token %}<input type="hidden" name="action" value="refund">
+          {% if order.status == "paid" %}
+            <label class="pn-actions"><input type="checkbox" name="relist" value="1"> آگهی‌ها دوباره منتشر شوند</label>
+          {% endif %}
+          <button class="btn btn-danger btn-sm" type="submit" data-confirm="بازپرداخت این سفارش ثبت شود؟ وجه باید جداگانه از درگاه بازگردانده شود.">ثبت بازپرداخت</button>
+        </form>
+        {% endif %}
+      {% endif %}
+      {% if order.status != "pending_payment" and order.status != "paid" and order.status != "conflict" %}
+        <span class="hint">برای این وضعیت عملیاتی وجود ندارد.</span>
+      {% endif %}
+    </div>
+    <h2 style="margin-top:1.2rem">یادداشت داخلی</h2>
+    <form method="post" action="{% url 'panel:order_action' order.number %}" class="pn-form" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="action" value="note">
+      {% for field in note_form %}{% include "partials/field.html" %}{% endfor %}
+      <div class="pn-actions"><button class="btn btn-ghost btn-sm" type="submit">ذخیره یادداشت</button></div>
+    </form>
+  </section>
+</div>
+
+<section class="pn-section">
+  <h2>تراکنش‌ها</h2>
+  {% if order.payments.all %}
+    <div class="table-wrap"><table class="pn-table">
+      <thead><tr><th>درگاه</th><th>کد تراکنش</th><th>شماره پیگیری</th><th class="num">مبلغ</th><th>وضعیت</th><th>زمان</th></tr></thead>
+      <tbody>
+        {% for payment in order.payments.all %}
+          <tr>
+            <td>{{ payment.gateway }}</td>
+            <td><a href="{% url 'panel:payment_detail' payment.pk %}" dir="ltr">{{ payment.authority }}</a></td>
+            <td dir="ltr">{{ payment.ref_id|default:"—" }}</td>
+            <td class="num">{{ payment.amount|fa_price }}</td>
+            <td><span class="status-pill status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+            <td>{{ payment.created_at|fa_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}
+    <div class="pn-empty">تراکنشی ثبت نشده است.</div>
+  {% endif %}
+</section>
+{% endblock %}

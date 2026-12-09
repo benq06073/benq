@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-and-sca:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements.lock
+            requirements-dev.txt
+
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.lock ]; then
+            pip install -r requirements.lock
+          else
+            pip install -r requirements.txt
+          fi
+          pip install -r requirements-dev.txt
+
+      - name: Dependency vulnerability scan (pip-audit)
+        run: |
+          # Lockfile already pins transitive deps; --no-deps avoids isolated pip upgrades.
+          # Fail CI on known issues. Document reviewed exceptions in SECURITY.md.
+          pip-audit -r requirements.lock --strict --progress-spinner off --no-deps
+
+      - name: Django tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          SECRET_KEY: ci-test-secret-key-not-for-production
+          ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+        run: python manage.py test --verbosity=1

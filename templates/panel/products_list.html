@@ -1,0 +1,66 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}محصولات{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <h1>محصولات و آگهی‌ها</h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'panel:product_create' %}">افزودن محصول</a>
+</div>
+
+<nav class="pn-tabs" aria-label="وضعیت">
+  {% for tab in tabs %}
+    <a class="pn-tab{% if tab.value == active_status %} is-active{% endif %}" href="?{% if tab.value %}status={{ tab.value }}{% endif %}">{{ tab.label }} <b>{{ tab.count|fa_digits }}</b></a>
+  {% endfor %}
+</nav>
+
+{% include "panel/_filters.html" %}
+
+{% if rows %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th></th><th>محصول</th><th>فروشنده</th><th>وضعیت</th><th class="num">قیمت (تومان)</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          {% with listing=row.listing %}
+          <tr>
+            <td>{% with image=listing.images.all.0 %}{% if image %}<img class="pn-thumb" src="{{ image.image.url }}" alt="">{% endif %}{% endwith %}</td>
+            <td>
+              <a href="{% url 'panel:product_edit' listing.pk %}"><strong>{{ listing.brand.name }} {{ listing.model_name }}</strong></a>
+              <small>{{ listing.storage_gb|fa_digits }} گیگ · {{ listing.color }} · {{ listing.city }}{% if listing.is_featured %} · <b>ویژه</b>{% endif %}</small>
+            </td>
+            <td>
+              {% if listing.shop %}{{ listing.shop.name }}{% else %}{{ listing.seller.display_name }}{% endif %}
+              <small dir="ltr">{{ listing.seller.phone }}</small>
+              {% if listing.seller_kind == "shop" and listing.shop and listing.shop.status != "approved" %}<small class="field-error">فروشگاه تأیید نشده؛ آگهی عمومی نیست</small>{% endif %}
+              {% if not listing.seller.is_active %}<small class="field-error">حساب فروشنده غیرفعال است</small>{% endif %}
+            </td>
+            <td>
+              <span class="status-pill status-{{ listing.status }}">{{ listing.get_status_display }}</span>
+              {% if row.stock.0 == "reserved" %}<small>{{ row.stock.1 }}</small>{% endif %}
+            </td>
+            <td class="num">{{ listing.price|fa_price }}</td>
+            <td>
+              <div class="pn-actions">
+                <a class="btn btn-ghost btn-sm" href="{% url 'panel:product_edit' listing.pk %}">ویرایش</a>
+                {% if listing.status == "pending" or listing.status == "rejected" or listing.status == "draft" %}
+                  <form method="post" action="{% url 'panel:product_action' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ok btn-sm" type="submit">تأیید و انتشار</button></form>
+                {% endif %}
+                {% if listing.status == "pending" or listing.status == "published" or listing.status == "draft" %}
+                  <form method="post" action="{% url 'panel:product_action' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-danger btn-sm" type="submit" data-confirm="این آگهی رد شود؟">رد</button></form>
+                {% endif %}
+                {% if listing.status == "published" %}
+                  <form method="post" action="{% url 'panel:product_action' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="{% if listing.is_featured %}unfeature{% else %}feature{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ghost btn-sm" type="submit">{% if listing.is_featured %}برداشتن ویژه{% else %}ویژه کردن{% endif %}</button></form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">محصولی با این فیلتر پیدا نشد.</div>
+{% endif %}
+{% endblock %}

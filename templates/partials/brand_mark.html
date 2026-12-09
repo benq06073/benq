@@ -1,0 +1,6 @@
+{% load static %}
+{% if mark_variant == "light" %}
+  <img class="brand-mark" src="{% static 'img/logo-mark.png' %}?v={{ STATIC_REV }}" width="36" height="28" alt="" decoding="async">
+{% else %}
+  <img class="brand-mark" src="{% static 'img/logo-mark-on-dark.png' %}?v={{ STATIC_REV }}" width="36" height="28" alt="" decoding="async">
+{% endif %}

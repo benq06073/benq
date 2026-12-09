@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}سفارش {{ order.number }} | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>سفارش {{ order.number }}</h1>
+  <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+</div>
+
+<div class="layout">
+  <section class="panel">
+    <h2>اقلام سفارش</h2>
+    <ul class="summary-list">
+      {% for item in order.items.all %}
+        <li>
+          <span>{{ item.title }}</span>
+          <strong>{{ item.price|fa_price }} تومان</strong>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if order.discount_amount %}
+      <p class="hint">مبلغ اقلام: {{ order.subtotal|fa_price }} تومان · تخفیف{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}: {{ order.discount_amount|fa_price }} تومان</p>
+    {% endif %}
+    <p class="cart-total">مبلغ قابل پرداخت: {{ order.total|fa_price }} <small>تومان</small></p>
+
+    {% if order.status == "pending_payment" and order.is_payable %}
+      <p class="hint">برای پرداخت تا {{ order.expires_at|fa_datetime }} فرصت دارید. در این مدت آگهی‌ها برای شما رزرو است.</p>
+      <form method="post" action="{% url 'orders:pay' order.number %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">پرداخت سفارش</button>
+      </form>
+    {% elif order.status == "pending_payment" or order.status == "expired" %}
+      <p class="hint">مهلت پرداخت این سفارش تمام شده است.</p>
+    {% elif order.status == "canceled" %}
+      <p class="hint">این سفارش لغو شده است.</p>
+    {% elif order.status == "refunded" %}
+      <p class="hint">مبلغ این سفارش بازپرداخت شده است.</p>
+    {% elif order.status == "conflict" %}
+      <p class="field-error">پرداخت دریافت شده اما آگهی پیش از آن فروخته شده است. لطفاً با پشتیبانی تماس بگیرید.</p>
+    {% endif %}
+
+    {% if seller_rows %}
+      <h2>امتیاز به فروشنده</h2>
+      {% for row in seller_rows %}
+        <div class="review-box">
+          <p><strong>{{ row.label }}</strong></p>
+          <p class="hint">{% for item in row.items %}{{ item.title }}{% if not forloop.last %}، {% endif %}{% endfor %}</p>
+          {% if row.review %}
+            <p>امتیاز شما: {{ row.review.rating|stars }} <strong>{{ row.review.rating|fa_digits }} از ۵</strong></p>
+            {% if row.review.comment %}<p class="review-comment">{{ row.review.comment|linebreaksbr }}</p>{% endif %}
+          {% else %}
+            <form method="post" action="{% url 'orders:review' order.number row.seller.pk %}">
+              {% csrf_token %}
+              {% for field in row.form %}
+                {% include "partials/field.html" %}
+              {% endfor %}
+              <button class="btn btn-primary" type="submit">ثبت امتیاز</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+  </section>
+
+  <aside class="panel">
+    <h2>اطلاعات ارسال</h2>
+    <p>{{ order.recipient_name }}</p>
+    <p dir="ltr">{{ order.phone|fa_digits }}</p>
+    <p>{{ order.city }} - {{ order.address }}</p>
+    {% if order.status == "paid" %}
+      <h2>وضعیت ارسال</h2>
+      <p><span class="status-pill status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span></p>
+      {% if order.tracking_code %}<p class="hint">کد رهگیری: <span dir="ltr">{{ order.tracking_code }}</span></p>{% endif %}
+      {% for event in order.shipping_events.all %}
+        <p class="hint">{{ event.created_at|fa_datetime }} · {{ event.get_status_display }}{% if event.note %} · {{ event.note }}{% endif %}</p>
+      {% endfor %}
+    {% endif %}
+    <h2>تراکنش‌ها</h2>
+    {% for payment in order.payments.all %}
+      <p class="hint">
+        {{ payment.created_at|fa_datetime }} ·
+        <span class="status-pill status-{{ payment.status }}">{{ payment.get_status_display }}</span>
+        {% if payment.ref_id %}<br>شماره پیگیری: {{ payment.ref_id }}{% endif %}
+      </p>
+    {% empty %}
+      <p class="hint">هنوز تراکنشی ثبت نشده است.</p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

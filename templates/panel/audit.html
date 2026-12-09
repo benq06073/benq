@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}گزارش عملیات{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>گزارش عملیات مدیران</h1>
+    <span class="pn-sub">هر تغییر مهم در پنل همراه با مدیر، زمان و نشانی IP ثبت می‌شود. این فهرست قابل ویرایش یا حذف نیست.</span>
+  </div>
+</div>
+
+{% include "panel/_filters.html" %}
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>زمان</th><th>مدیر</th><th>عملیات</th><th>توضیح</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for entry in page %}
+          <tr>
+            <td>{{ entry.created_at|fa_datetime }}</td>
+            <td dir="ltr" style="text-align:end">{{ entry.actor_label }}</td>
+            <td><code dir="ltr">{{ entry.action }}</code></td>
+            <td>{{ entry.summary }}</td>
+            <td dir="ltr" style="text-align:end">{{ entry.ip_address|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">هنوز عملیاتی ثبت نشده است.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,217 @@
+[
+  {
+    "name": "HTTP /",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "home has apple-mobile-web-app-capable",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has apple-mobile-web-app-title",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has apple-touch-icon",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has rel=\"manifest\"",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has data-pwa-ios-steps",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has Add to Home Screen",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "home has js/pwa.js",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "HTTP /phones/",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "HTTP /shops/",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "HTTP /offline/",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "HTTP /sw.js",
+    "ok": true,
+    "detail": "application/javascript; charset=utf-8"
+  },
+  {
+    "name": "SW-Allowed header",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "HTTP /static/manifest.webmanifest",
+    "ok": true,
+    "detail": "application/manifest+json"
+  },
+  {
+    "name": "HTTP /static/js/pwa.js",
+    "ok": true,
+    "detail": "text/javascript"
+  },
+  {
+    "name": "HTTP /static/js/sw.js",
+    "ok": true,
+    "detail": "text/javascript"
+  },
+  {
+    "name": "HTTP /accounts/login/",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "HTTP /phones/?q=samsung",
+    "ok": true,
+    "detail": "text/html; charset=utf-8"
+  },
+  {
+    "name": "manifest standalone",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "manifest rtl",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "manifest maskable",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /accounts/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /orders/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /messages/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /panel/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /admin/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /api/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW excludes /ws/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW deletes old caches",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "SW never caches HTML",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "login seller",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "cart",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "profile",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mine",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "cart add",
+    "ok": true,
+    "detail": "302"
+  },
+  {
+    "name": "cart has items page",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "logout session cleared",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "login admin",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panel /panel/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panel /panel/products/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panel /panel/orders/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panel /panel/users/",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "panel /panel/shops/",
+    "ok": true,
+    "detail": ""
+  }
+]

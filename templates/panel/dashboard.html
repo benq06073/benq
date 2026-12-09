@@ -1,0 +1,296 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>داشبورد فروش و آمار</h1>
+    <span class="pn-sub">{{ today_label }} · فروش بر اساس سفارش‌های پرداخت‌شده محاسبه می‌شود.</span>
+  </div>
+  <div class="pn-actions dashboard-actions">
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel:product_create' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>افزودن محصول</a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel:orders' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>سفارش‌ها</a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'panel:reports' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>گزارش کامل فروش</a>
+  </div>
+</div>
+
+<section class="pn-cards pn-kpi-grid" aria-label="شاخص‌های فروش">
+  {% for item in sales %}
+    <div class="pn-card pn-kpi{% if forloop.counter == 2 %} pn-kpi-hero{% endif %}">
+      <span class="pn-kpi-icon" aria-hidden="true">{% if forloop.counter == 1 %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{% elif forloop.counter == 2 %}<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>{% endif %}</span>
+      <span class="pn-label">فروش {{ item.label }}</span>
+      <strong><span data-countup-tail>{{ item.net|fa_price }}</span> <small>تومان</small></strong>
+      <small><span data-countup>{{ item.orders|fa_digits }}</span> سفارش{% if item.orders_delta_pct != None %} · سفارش‌ها <span data-countup>{{ item.orders_delta_abs|fa_digits }}</span>٪ نسبت به ماه قبل{% endif %}</small>
+      {% if item.delta_pct != None %}<small class="pn-delta {% if item.delta_pct >= 0 %}is-up{% else %}is-down{% endif %}">{% if item.delta_pct >= 0 %}▲{% else %}▼{% endif %} <span data-countup>{{ item.delta_abs|fa_digits }}</span>٪ {{ item.delta_label }}</small>{% endif %}
+      {% if forloop.counter == 2 %}<div class="pn-spark" role="img" aria-label="نمودار کوچک فروش ماه‌های سال">{% for row in monthly_rows %}<span{% if row.is_current %} class="is-now"{% endif %} tabindex="0" title="{{ row.label }}: {{ row.net|fa_price }} تومان" data-spark-bar data-label="{{ row.label }}" data-value="{{ row.net|fa_price }} تومان" data-orders="{{ row.orders|fa_digits }} سفارش" style="--h: {{ row.pct }}%; --d: {{ forloop.counter0 }}"></span>{% endfor %}</div><small class="pn-spark-info" data-spark-info>روند فروش ماه‌های امسال؛ نشانگر را روی ستون‌ها ببرید.</small>{% endif %}
+    </div>
+  {% endfor %}
+  <div class="pn-card pn-kpi pn-kpi-aov">
+    <span class="pn-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+    <span class="pn-label">میانگین مبلغ سفارش ({{ finance.month_label }})</span>
+    <strong><span data-countup-tail>{{ finance.aov|fa_price }}</span> <small>تومان</small></strong>
+    <small><span data-countup>{{ finance.orders|fa_digits }}</span> سفارش پرداخت‌شده در این ماه</small>
+  </div>
+  {% with stock=inventory_summary.0 %}
+    <a class="pn-card pn-kpi pn-kpi-stock pn-card-link" href="{% url stock.url %}{{ stock.query }}">
+      <span class="pn-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>
+      <span class="pn-label">{{ stock.label }}</span>
+      <strong data-countup>{{ stock.count|fa_digits }}</strong>
+      <small>آگهی منتشرشده و در دسترس برای خرید</small>
+    </a>
+  {% endwith %}
+</section>
+
+<section class="pn-section">
+  <h2>نیازمند اقدام</h2>
+  <div class="pn-cards pn-attention">
+    {% for item in attention %}
+      <a class="pn-card pn-card-link{% if item.count %} is-warning{% else %} is-success{% endif %}" href="{% url item.url %}{{ item.query }}">
+        <span class="pn-label"><span class="pn-status-dot" aria-hidden="true"></span>{{ item.label }}</span>
+        <strong>{{ item.count|fa_digits }}</strong>
+        <svg class="pn-attention-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel pn-section pn-chart-panel">
+  <div class="pn-chart-head">
+    <h2>روند فروش</h2>
+    <div class="pn-tabs" role="tablist" aria-label="بازه نمودار">
+      <button type="button" class="pn-tab is-active" data-chart-tab="daily" role="tab" aria-selected="true">روزانه · ۳۰ روز اخیر</button>
+      <button type="button" class="pn-tab" data-chart-tab="weekly" role="tab" aria-selected="false">هفتگی · ۸ هفته اخیر</button>
+      <button type="button" class="pn-tab" data-chart-tab="monthly" role="tab" aria-selected="false">ماهانه · امسال</button>
+    </div>
+  </div>
+
+  <div data-chart-panel="daily">
+    <div class="pn-chart-wrap">
+      <div class="pn-chart-axis" aria-hidden="true">{% for tick in daily_ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+      <div>
+        <div class="pn-bars" role="img" aria-label="نمودار فروش روزانه ۳۰ روز اخیر">
+          {% for day in series %}
+            <div class="pn-bar{% if not day.net %} is-zero{% endif %}" tabindex="0" title="{{ day.label }}: {{ day.net|fa_price }} تومان" data-chart-bar data-label="{{ day.label }}" data-value="{{ day.net|fa_price }} تومان" data-orders="{{ day.orders|fa_digits }} سفارش"><span style="--h: {{ day.pct }}%; --d: {{ forloop.counter0 }}"></span></div>
+          {% endfor %}
+        </div>
+        <div class="pn-bars-scale"><span>{{ series_from }}</span><span>{{ series_to }}</span></div>
+      </div>
+    </div>
+    <p class="pn-chart-info" data-chart-info>برای دیدن مبلغ هر روز، نشانگر را روی نوارها ببرید یا نوار را انتخاب کنید.</p>
+    <details class="pn-chart-data">
+      <summary>جدول داده‌های نمودار روزانه</summary>
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>روز</th><th class="num">سفارش</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for day in series %}
+            <tr><td>{{ day.label }}</td><td class="num">{{ day.orders|fa_digits }}</td><td class="num">{{ day.net|fa_price }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+
+  <div data-chart-panel="weekly" hidden>
+    <div class="pn-chart-wrap">
+      <div class="pn-chart-axis" aria-hidden="true">{% for tick in weekly_ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+      <div>
+        <div class="pn-bars" role="img" aria-label="نمودار فروش هفتگی ۸ هفته اخیر">
+          {% for row in weekly_rows %}
+            <div class="pn-bar{% if not row.net %} is-zero{% endif %}" tabindex="0" title="هفته {{ row.label }}: {{ row.net|fa_price }} تومان" data-chart-bar data-label="هفته {{ row.label }}" data-value="{{ row.net|fa_price }} تومان" data-orders="{{ row.orders|fa_digits }} سفارش"><span style="--h: {{ row.pct }}%; --d: {{ forloop.counter0 }}"></span></div>
+          {% endfor %}
+        </div>
+        <div class="pn-bars-scale"><span>{{ weekly_rows.0.label }}</span><span>{% with last=weekly_rows|last %}{{ last.label }}{% endwith %}</span></div>
+      </div>
+    </div>
+    <p class="pn-chart-info" data-chart-info>برای دیدن مبلغ هر هفته، نشانگر را روی نوارها ببرید یا نوار را انتخاب کنید.</p>
+    <details class="pn-chart-data">
+      <summary>جدول داده‌های نمودار هفتگی</summary>
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>هفته (از)</th><th class="num">سفارش</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for row in weekly_rows %}
+            <tr><td>{{ row.label }}</td><td class="num">{{ row.orders|fa_digits }}</td><td class="num">{{ row.net|fa_price }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+
+  <div data-chart-panel="monthly" hidden>
+    <div class="pn-chart-wrap">
+      <div class="pn-chart-axis" aria-hidden="true">{% for tick in monthly_ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+      <div>
+        <div class="pn-bars" role="img" aria-label="نمودار {{ monthly_title }}">
+          {% for row in monthly_rows %}
+            <div class="pn-bar{% if not row.net %} is-zero{% endif %}" tabindex="0" title="{{ row.label }}: {{ row.net|fa_price }} تومان" data-chart-bar data-label="{{ row.label }}" data-value="{{ row.net|fa_price }} تومان" data-orders="{{ row.orders|fa_digits }} سفارش"><span style="--h: {{ row.pct }}%; --d: {{ forloop.counter0 }}"></span></div>
+          {% endfor %}
+        </div>
+        <div class="pn-bars-scale"><span>{{ monthly_rows.0.label }}</span><span>{% with last=monthly_rows|last %}{{ last.label }}{% endwith %}</span></div>
+      </div>
+    </div>
+    <p class="pn-chart-info" data-chart-info>برای دیدن مبلغ هر ماه، نشانگر را روی نوارها ببرید یا نوار را انتخاب کنید.</p>
+    <details class="pn-chart-data">
+      <summary>جدول داده‌های نمودار ماهانه</summary>
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>ماه</th><th class="num">سفارش</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for row in monthly_rows %}
+            <tr><td>{{ row.label }}</td><td class="num">{{ row.orders|fa_digits }}</td><td class="num">{{ row.net|fa_price }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<div class="pn-grid-2">
+  <section class="pn-section">
+    <h2>وضعیت سفارش‌ها</h2>
+    <ul class="pn-stat-rows">
+      {% for row in order_pipeline %}
+        <li>
+          <a href="{% url 'panel:orders' %}{{ row.query }}">
+            <span class="pn-stat-label">{{ row.label }}</span>
+            <span class="pn-stat-track"><span style="--w: {{ row.pct }}%"></span></span>
+            <b data-countup>{{ row.count|fa_digits }}</b>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="pn-section">
+    <h2>وضعیت موجودی</h2>
+    <ul class="pn-stat-rows">
+      {% for row in inventory_summary %}
+        <li>
+          <a href="{% url row.url %}{{ row.query }}">
+            <span class="pn-stat-label">{{ row.label }}</span>
+            <span class="pn-stat-track"><span style="--w: {{ row.pct }}%"></span></span>
+            <b data-countup>{{ row.count|fa_digits }}</b>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="pn-section">
+  <h2>خلاصه مالی {{ finance.month_label }}</h2>
+  <div class="pn-cards">
+    <div class="pn-card"><span class="pn-label">فروش ناخالص</span><strong><span data-countup-tail>{{ finance.gross|fa_price }}</span></strong><small>قبل از تخفیف</small></div>
+    <div class="pn-card"><span class="pn-label">تخفیف داده‌شده</span><strong><span data-countup-tail>{{ finance.discount|fa_price }}</span></strong><small>کدهای تخفیف</small></div>
+    <div class="pn-card"><span class="pn-label">فروش خالص</span><strong><span data-countup-tail>{{ finance.net|fa_price }}</span></strong><small>{{ finance.items|fa_digits }} قلم در {{ finance.orders|fa_digits }} سفارش</small></div>
+    <div class="pn-card{% if finance.refunded %} is-danger{% else %} is-success{% endif %}"><span class="pn-label">بازپرداخت‌شده</span><strong><span data-countup-tail>{{ finance.refunded|fa_price }}</span></strong><small>جدا از فروش خالص</small></div>
+    <div class="pn-card"><span class="pn-label">پرداخت موفق درگاه</span><strong>{{ finance.payments_succeeded_count|fa_digits }}</strong><small>{{ finance.payments_succeeded_amount|fa_price }} تومان</small></div>
+  </div>
+</section>
+
+<div class="pn-grid-2">
+  <section class="pn-section">
+    <h2>مدل‌های پرفروش (۳۰ روز اخیر)</h2>
+    {% if top_models %}
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>مدل</th><th class="num">تعداد</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for row in top_models %}
+            <tr>
+              <td><span class="pn-model-cell"><span class="pn-rank pn-rank-{{ forloop.counter }}">{{ forloop.counter|fa_digits }}</span>{% if row.image_url %}<img class="pn-model-thumb" src="{{ row.image_url }}" alt="" loading="lazy">{% endif %}<span>{{ row.title }}</span></span></td>
+              <td class="num">{{ row.count|fa_digits }}</td>
+              <td class="num">{{ row.revenue|fa_price }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="pn-empty">فروشی ثبت نشده است.</div>
+    {% endif %}
+  </section>
+  <section class="pn-section">
+    <h2>برندهای پرفروش (۳۰ روز اخیر)</h2>
+    {% if top_brands %}
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>برند</th><th class="num">تعداد</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for row in top_brands %}
+            <tr><td>{{ row.listing__brand__name }}</td><td class="num">{{ row.count|fa_digits }}</td><td class="num">{{ row.revenue|fa_price }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="pn-empty">فروشی ثبت نشده است.</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="pn-grid-2">
+  <section class="pn-section">
+    <h2>فروشنده‌های برتر (۳۰ روز اخیر)</h2>
+    {% if top_sellers %}
+      <div class="table-wrap"><table class="pn-table">
+        <thead><tr><th>فروشنده</th><th class="num">تعداد</th><th class="num">فروش (تومان)</th></tr></thead>
+        <tbody>
+          {% for row in top_sellers %}
+            <tr>
+              <td><a href="{% url 'panel:user_detail' row.seller_id %}">{% if row.seller__first_name or row.seller__last_name %}{{ row.seller__first_name }} {{ row.seller__last_name }}{% else %}{{ row.seller__phone }}{% endif %}</a><small dir="ltr">{{ row.seller__phone }}</small></td>
+              <td class="num">{{ row.count|fa_digits }}</td>
+              <td class="num">{{ row.revenue|fa_price }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="pn-empty">فروشی ثبت نشده است.</div>
+    {% endif %}
+  </section>
+  <section class="pn-section">
+    <h2>فعالیت‌های اخیر مدیران</h2>
+    {% if recent_activities %}
+      <ul class="pn-activity">
+        {% for activity in recent_activities %}
+          <li>
+            <span class="pn-activity-icon" aria-hidden="true">{% if activity.icon == "cart" %}<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>{% elif activity.icon == "box" %}<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>{% elif activity.icon == "users" %}<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>{% elif activity.icon == "store" %}<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>{% elif activity.icon == "card" %}<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>{% elif activity.icon == "tag" %}<svg viewBox="0 0 24 24"><path d="M20.59 13.41 11 3H4v7l9.59 9.59a2 2 0 0 0 2.82 0l4.18-4.18a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1"/></svg>{% elif activity.icon == "star" %}<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.26 6.6.57-5 4.4 1.5 6.47L12 16.9 5.99 19.7 7.5 13.23l-5-4.4 6.6-.57z"/></svg>{% elif activity.icon == "image" %}<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>{% elif activity.icon == "chart" %}<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>{% elif activity.icon == "stack" %}<svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>{% elif activity.icon == "text" %}<svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M12 4v16"/><path d="M9 20h6"/></svg>{% else %}<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>{% endif %}</span>
+            <div>
+              <strong>{{ activity.label }}</strong>
+              {% if activity.summary %}<small>{{ activity.summary }}</small>{% endif %}
+            </div>
+            <small dir="ltr">{{ activity.actor }}</small>
+            <small title="{{ activity.created_at|fa_datetime }}">{{ activity.created_at|ago }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+      <p style="margin:.7rem 0 0"><a href="{% url 'panel:audit' %}">مشاهده گزارش کامل عملیات</a></p>
+    {% else %}
+      <div class="pn-empty">هنوز فعالیتی در پنل ثبت نشده است.</div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="pn-section">
+  <h2>آخرین سفارش‌ها</h2>
+  {% if recent_orders %}
+    <div class="table-wrap"><table class="pn-table">
+      <thead><tr><th>شماره</th><th>خریدار</th><th>وضعیت</th><th>ارسال</th><th class="num">مبلغ (تومان)</th><th>زمان</th></tr></thead>
+      <tbody>
+        {% for order in recent_orders %}
+          <tr>
+            <td><span class="pn-order-cell">{% with first_item=order.items.first %}{% if first_item and first_item.listing and first_item.listing.primary_image %}<img class="pn-order-thumb" src="{{ first_item.listing.primary_image.image.url }}" alt="" loading="lazy">{% endif %}{% endwith %}<a href="{% url 'panel:order_detail' order.number %}">{{ order.number }}</a></span></td>
+            <td>{{ order.recipient_name }}<small dir="ltr">{{ order.buyer.phone }}</small></td>
+            <td><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td>{% if order.status == "paid" %}<span class="status-pill status-{{ order.shipping_status }}">{{ order.get_shipping_status_display }}</span>{% else %}—{% endif %}</td>
+            <td class="num">{{ order.total|fa_price }}</td>
+            <td>{{ order.created_at|fa_datetime }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}
+    <div class="pn-empty">هنوز سفارشی ثبت نشده است.</div>
+  {% endif %}
+</section>
+
+<section class="pn-cards" aria-label="آمار کلی">
+  {% for item in counters %}
+    <div class="pn-card is-calm"><span class="pn-label">{{ item.label }}</span><strong data-countup>{{ item.value|fa_digits }}</strong></div>
+  {% endfor %}
+</section>
+{% endblock %}

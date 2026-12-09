@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load benq seo %}
+{% block extra_head %}
+  {% for item in structured_data %}{% json_ld item %}{% endfor %}
+{% endblock %}
+{% block content %}
+{% if breadcrumbs %}
+<nav class="crumbs" aria-label="مسیر صفحه">
+  {% for label, url in breadcrumbs %}
+    {% if not forloop.last %}
+      {% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<span>{{ label }}</span>{% endif %}
+      <span>/</span>
+    {% else %}
+      <span>{{ label }}</span>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+<div class="layout">
+  <aside class="panel">
+    <form class="filters" method="get">
+      {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      {% for field in form %}
+        {% include "partials/field.html" %}
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">اعمال فیلتر</button>
+      <a href="{% url 'catalog:list' %}">پاک کردن</a>
+    </form>
+  </aside>
+  <section>
+    <div class="results-bar">
+      <h1>{{ heading }}</h1>
+      <p>{{ page.paginator.count|fa_digits }} آگهی</p>
+    </div>
+    {% if page %}
+      <div class="cards cards-page">
+        {% for listing in page %}
+          {% include "partials/listing_card.html" %}
+        {% endfor %}
+      </div>
+      {% if page.paginator.num_pages > 1 %}
+        <nav class="pager" aria-label="صفحه‌ها">
+          {% if page.has_previous %}<a href="{% page_query page=page.previous_page_number %}" rel="prev">قبلی</a>{% endif %}
+          <span>صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>
+          {% if page.has_next %}<a href="{% page_query page=page.next_page_number %}" rel="next">بعدی</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">آگهی با این مشخصات پیدا نشد.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

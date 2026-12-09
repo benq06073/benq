@@ -1,0 +1,40 @@
+# Local PostgreSQL and Redis for testing the production settings.
+# Credentials are read from .env (never hard-coded here). Ports are bound to 127.0.0.1 only.
+#   POSTGRES_DB=benq
+#   POSTGRES_USER=benq
+#   POSTGRES_PASSWORD=<set a strong value in .env>
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-benq}
+      POSTGRES_USER: ${POSTGRES_USER:-benq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - benq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-benq} -d ${POSTGRES_DB:-benq}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - benq_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  benq_pgdata:
+  benq_redisdata:

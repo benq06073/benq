@@ -1,0 +1,79 @@
+<div class="pwa-banner" data-pwa-install data-pwa-install-banner hidden role="region" aria-label="نصب اپلیکیشن BENQ">
+  <div class="pwa-banner-inner">
+    <div class="pwa-banner-lead">
+      <span class="pwa-banner-mark" aria-hidden="true">
+        {% include "partials/brand_mark.html" %}
+      </span>
+      <div class="pwa-banner-copy">
+        <strong>BENQ را نصب کنید</strong>
+        <span>دسترسی سریع‌تر مثل اپلیکیشن، بدون نیاز به فروشگاه اپ</span>
+      </div>
+    </div>
+    <div class="pwa-banner-actions">
+      <button type="button" class="btn btn-primary btn-sm pwa-install-btn" data-pwa-install-trigger>
+        <svg class="pwa-install-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3v10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M8.5 10.5L12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 18h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>نصب اپلیکیشن</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" data-pwa-banner-dismiss>الان نه</button>
+    </div>
+  </div>
+</div>
+
+<dialog class="share-dialog pwa-install-dialog" data-pwa-install-dialog aria-labelledby="pwa-install-title">
+  <div class="share-sheet">
+    <div class="share-head">
+      <h2 id="pwa-install-title">نصب اپلیکیشن BENQ</h2>
+      <button type="button" class="share-close" data-pwa-install-close aria-label="بستن">×</button>
+    </div>
+    <p class="share-lead">BENQ را به صفحه اصلی گوشی یا دسکتاپ اضافه کنید و مثل یک اپ از آن استفاده کنید.</p>
+
+    <div class="pwa-steps" data-pwa-ios-steps hidden>
+      <ol>
+        <li>سایت را در مرورگر <strong>Safari</strong> باز کنید.</li>
+        <li>دکمه <strong>Share</strong> (اشتراک‌گذاری) را بزنید.</li>
+        <li>گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</li>
+        <li>با زدن <strong>Add</strong> اپلیکیشن به صفحه اصلی اضافه می‌شود.</li>
+      </ol>
+    </div>
+
+    <div class="pwa-steps" data-pwa-android-steps hidden>
+      <p>با دکمه زیر، پنجرهٔ نصب مرورگر باز می‌شود.</p>
+      <button type="button" class="btn btn-primary pwa-install-btn" data-pwa-native-install hidden>
+        <svg class="pwa-install-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3v10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M8.5 10.5L12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 18h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>نصب BENQ</span>
+      </button>
+    </div>
+
+    <div class="pwa-steps" data-pwa-desktop-steps hidden>
+      <ol>
+        <li>در مرورگر Chrome یا Edge، از منوی نصب / آیکون نصب در نوار آدرس استفاده کنید.</li>
+        <li>یا از منوی مرورگر گزینهٔ «Install app» / «نصب برنامه» را بزنید.</li>
+      </ol>
+    </div>
+
+    <div class="pwa-dialog-foot">
+      <button type="button" class="btn btn-ghost" data-pwa-install-close>متوجه شدم</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="pwa-offline-toast" data-pwa-offline-toast hidden role="status" aria-live="polite"></div>
+
+<div class="pwa-update-toast" data-pwa-update-toast hidden role="status" aria-live="polite">
+  <div class="pwa-update-copy">
+    <strong data-pwa-update-title>نسخه جدید BENQ آماده است</strong>
+    <span data-pwa-update-detail>برای دریافت بهبودها، فروشگاه را به‌روز کنید.</span>
+  </div>
+  <div class="pwa-update-actions">
+    <button type="button" class="btn btn-primary btn-sm" data-pwa-update-apply>به‌روزرسانی</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-pwa-update-later>بعداً</button>
+  </div>
+</div>

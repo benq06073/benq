@@ -1,0 +1,9 @@
+{% load benq %}
+{% if page.paginator.num_pages > 1 %}
+  <nav class="pn-pages" aria-label="صفحه‌بندی">
+    {% if page.has_previous %}<a href="{% page_query page=page.previous_page_number %}">قبلی</a>{% endif %}
+    <span class="is-current">صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>
+    {% if page.has_next %}<a href="{% page_query page=page.next_page_number %}">بعدی</a>{% endif %}
+    <span>{{ page.paginator.count|fa_digits }} مورد</span>
+  </nav>
+{% endif %}

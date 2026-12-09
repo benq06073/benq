@@ -1,0 +1,21 @@
+{% extends "panel/base.html" %}
+{% block title %}متن‌های سایت{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>متن‌های سایت</h1>
+    <span class="pn-sub">فیلد خالی یعنی متن پیش‌فرض استفاده شود. متن‌ها فقط به‌صورت متن ساده نمایش داده می‌شوند (HTML اجرا نمی‌شود).</span>
+  </div>
+</div>
+
+<section class="panel">
+  <form method="post" class="pn-form" novalidate>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    {% for field in form %}
+      {% include "partials/field.html" %}
+    {% endfor %}
+    <div class="pn-actions"><button class="btn btn-primary" type="submit">ذخیره متن‌ها</button></div>
+  </form>
+</section>
+{% endblock %}

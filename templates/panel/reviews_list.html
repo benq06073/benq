@@ -1,0 +1,45 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}نظرها{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>نظرها و امتیازها</h1>
+    <span class="pn-sub">{{ overall.total|fa_digits }} نظر · {{ overall.hidden|fa_digits }} پنهان{% if overall.avg %} · میانگین {{ overall.avg|floatformat:1|fa_digits }}{% endif %}</span>
+  </div>
+</div>
+
+{% include "panel/_filters.html" %}
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>امتیاز و متن</th><th>فروشنده</th><th>خریدار</th><th>سفارش</th><th>زمان</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for review in page %}
+          <tr{% if not review.is_visible %} class="pn-hidden-row"{% endif %}>
+            <td>
+              {{ review.rating|stars }} <strong>{{ review.rating|fa_digits }} از ۵</strong>
+              {% if review.comment %}<p class="pn-review-text">{{ review.comment|linebreaksbr }}</p>{% else %}<small>بدون متن</small>{% endif %}
+            </td>
+            <td><a href="{% url 'panel:user_detail' review.seller.pk %}" dir="ltr">{{ review.seller.phone }}</a></td>
+            <td><a href="{% url 'panel:user_detail' review.buyer.pk %}" dir="ltr">{{ review.buyer.phone }}</a></td>
+            <td><a href="{% url 'panel:order_detail' review.order.number %}">{{ review.order.number }}</a></td>
+            <td>{{ review.created_at|fa_datetime }}</td>
+            <td><span class="status-pill {% if review.is_visible %}status-published{% else %}status-draft{% endif %}">{% if review.is_visible %}نمایش{% else %}پنهان{% endif %}</span></td>
+            <td>
+              <div class="pn-actions">
+                <form method="post" action="{% url 'panel:review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="{% if review.is_visible %}hide{% else %}show{% endif %}"><button class="btn btn-ghost btn-sm" type="submit">{% if review.is_visible %}پنهان کردن{% else %}نمایش{% endif %}</button></form>
+                <form method="post" action="{% url 'panel:review_action' review.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="delete"><button class="btn btn-danger btn-sm" type="submit" data-confirm="این نظر برای همیشه حذف شود؟ خریدار می‌تواند دوباره امتیاز بدهد. برای حفظ سابقه بهتر است نظر را پنهان کنید.">حذف</button></form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">نظری پیدا نشد.</div>
+{% endif %}
+{% endblock %}

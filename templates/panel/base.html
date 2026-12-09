@@ -1,0 +1,91 @@
+{% load static benq panel %}<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="{% static 'js/panel-theme.js' %}" nonce="{{ csp_nonce }}"></script>
+  <title>{% block title %}پنل مدیریت{% endblock %} | BENQ</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/benq.css' %}?v={{ STATIC_REV }}">
+  <link rel="stylesheet" href="{% static 'css/panel.css' %}?v={{ STATIC_REV }}">
+</head>
+<body class="panel-body">
+<a class="skip" href="#content">رفتن به محتوای پنل</a>
+<div class="panel-shell" id="panel-shell">
+  <div class="panel-scrim" id="panel-scrim" hidden></div>
+  <aside class="panel-side" id="panel-side">
+    <a class="panel-brand" href="{% url 'panel:dashboard' %}" aria-label="BENQ پنل مدیریت">
+      <img class="panel-brand-mark" src="{% static 'img/logo-mark-on-dark.png' %}?v={{ STATIC_REV }}" width="38" height="29" alt="" decoding="async">
+      <span class="panel-brand-text">BENQ<small>پنل مدیریت</small></span>
+    </a>
+    <nav class="panel-nav" aria-label="منوی مدیریت">
+      <h2>نمای کلی</h2>
+      {% nav_link 'panel:dashboard' 'داشبورد' '' 'grid' %}
+      <h2>فروش</h2>
+      {% nav_link 'panel:orders' 'سفارش‌ها و ارسال' 'order_detail' 'box' %}
+      {% nav_link 'panel:payments' 'پرداخت‌ها' 'payment_detail' 'card' %}
+      {% nav_link 'panel:reports' 'گزارش فروش' '' 'chart' %}
+      {% nav_link 'panel:coupons' 'کدهای تخفیف' 'coupon_create,coupon_edit' 'tag' %}
+      <h2>کاتالوگ</h2>
+      {% nav_link 'panel:products' 'محصولات' 'product_create,product_edit' 'phone' %}
+      {% nav_link 'panel:inventory' 'موجودی و قیمت' '' 'stack' %}
+      {% nav_link 'panel:reviews' 'نظرها و امتیازها' '' 'star' %}
+      <h2>کاربران</h2>
+      {% nav_link 'panel:users' 'کاربران' 'user_detail' 'users' %}
+      {% nav_link 'panel:shops' 'فروشگاه‌ها' '' 'store' %}
+      <h2>محتوا</h2>
+      {% nav_link 'panel:banners' 'بنرها' 'banner_create,banner_edit' 'image' %}
+      {% nav_link 'panel:texts' 'متن‌های سایت' '' 'text' %}
+      <h2>سیستم</h2>
+      {% nav_link 'panel:audit' 'گزارش عملیات مدیران' '' 'list' %}
+    </nav>
+    <div class="panel-side-foot">
+      <strong>{{ request.user.display_name }}</strong>
+      <small>{% if request.user.is_superuser %}مدیر ارشد{% else %}مدیر{% endif %}</small>
+    </div>
+  </aside>
+  <div class="panel-main">
+    <header class="panel-top">
+      <div class="pn-actions">
+        <button class="pn-icon-btn" id="panel-nav-toggle" type="button" aria-expanded="true" aria-controls="panel-side" aria-label="باز و بسته کردن منوی مدیریت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+        <div class="panel-user">
+          <strong>{{ request.user.display_name }}</strong>
+          <span class="status-pill {% if request.user.is_superuser %}status-ok{% endif %}">{% if request.user.is_superuser %}مدیر ارشد{% else %}مدیر{% endif %}</span>
+        </div>
+      </div>
+      <div class="pn-actions">
+        <button class="pn-icon-btn" id="panel-theme-toggle" type="button" aria-pressed="false" aria-label="جابه‌جایی بین تم روشن و تیره" title="تم روشن / تیره">
+          <svg class="pn-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="pn-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm panel-top-action" href="{% url 'core:home' %}" target="_blank" rel="noopener">
+          <svg class="panel-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+          <span>مشاهده سایت</span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-danger btn-sm panel-logout-btn panel-top-action" type="submit">
+            <svg class="panel-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            <span>خروج</span>
+          </button>
+        </form>
+      </div>
+    </header>
+    <main class="panel-content" id="content">
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="{{ message.tags }}" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'js/panel.js' %}?v={{ STATIC_REV }}" defer nonce="{{ csp_nonce }}"></script>
+</body>
+</html>

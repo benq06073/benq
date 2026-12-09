@@ -1,0 +1,80 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}موجودی و قیمت{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>مدیریت موجودی و قیمت</h1>
+    <span class="pn-sub">هر آگهی یک گوشی منحصربه‌فرد است؛ «موجودی» یعنی منتشرشده و آزاد برای خرید. آگهی‌های در انتظار تأیید و ردشده در بخش محصولات هستند.</span>
+  </div>
+</div>
+
+<nav class="pn-tabs" aria-label="فیلتر موجودی">
+  {% for value, label in stock_filters %}
+    <a class="pn-tab{% if value == stock_filter %} is-active{% endif %}" href="?{% if value %}stock={{ value }}{% endif %}{% if query %}{% if value %}&{% endif %}q={{ query|urlencode }}{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+<form class="pn-toolbar" method="get">
+  {% if stock_filter %}<input type="hidden" name="stock" value="{{ stock_filter }}">{% endif %}
+  <div class="field"><label for="q">جست‌وجو (مدل یا موبایل فروشنده)</label><input class="control" id="q" name="q" value="{{ query }}" maxlength="80"></div>
+  <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">جست‌وجو</button></div>
+</form>
+
+{% if rows %}
+<form method="post" action="{% url 'panel:inventory_bulk' %}" id="bulk-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <div class="pn-toolbar" style="margin-bottom:.8rem">
+    <div class="field">
+      <label for="bulk-action">عملیات روی آگهی‌های انتخاب‌شده</label>
+      <select class="control" id="bulk-action" name="action">
+        {% for value, label in bulk_actions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="bulk-amount">مقدار (برای تغییر قیمت؛ منفی = کاهش)</label>
+      <input class="control" id="bulk-amount" name="amount" type="number" step="1" placeholder="مثلاً 5 یا -10" dir="ltr">
+    </div>
+    <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit" data-confirm="عملیات روی آگهی‌های انتخاب‌شده اعمال شود؟">اعمال</button></div>
+  </div>
+</form>
+
+<div class="table-wrap">
+  <table class="pn-table">
+    <thead><tr><th></th><th>محصول</th><th>موجودی</th><th>قیمت و وضعیت</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        {% with listing=row.listing %}
+        <tr>
+          <td><input type="checkbox" name="ids" value="{{ listing.pk }}" form="bulk-form" aria-label="انتخاب {{ listing }}"></td>
+          <td>
+            <a href="{% url 'panel:product_edit' listing.pk %}"><strong>{{ listing.brand.name }} {{ listing.model_name }}</strong></a>
+            <small>{{ listing.storage_gb|fa_digits }} گیگ · {{ listing.color }}{% if listing.is_featured %} · <b>ویژه</b>{% endif %}</small>
+            <small dir="ltr">{{ listing.seller.phone }}</small>
+          </td>
+          <td><span class="status-pill {% if row.stock_code == 'available' %}status-published{% elif row.stock_code == 'reserved' %}status-pending_payment{% elif row.stock_code == 'sold' %}status-sold{% else %}status-draft{% endif %}">{{ row.stock_label }}</span></td>
+          <td>
+            <form method="post" action="{% url 'panel:inventory_update' listing.pk %}" class="pn-actions">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <input class="control pn-inline-control" name="price" type="number" min="100000" max="2000000000" step="1" value="{{ listing.price|stringformat:'d' }}" dir="ltr" aria-label="قیمت به تومان">
+              <select class="control pn-inline-control" name="status" aria-label="وضعیت">
+                <option value="published"{% if listing.status == "published" %} selected{% endif %}>منتشر شده</option>
+                <option value="draft"{% if listing.status == "draft" %} selected{% endif %}>پنهان (پیش‌نویس)</option>
+                <option value="sold"{% if listing.status == "sold" %} selected{% endif %}>فروخته شده</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" type="submit">ذخیره</button>
+            </form>
+          </td>
+        </tr>
+        {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">آگهی‌ای پیدا نشد.</div>
+{% endif %}
+{% endblock %}

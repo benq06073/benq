@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}سبد خرید | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>سبد خرید</h1>
+  <a class="btn btn-ghost" href="{% url 'orders:list' %}">سفارش‌های من</a>
+</div>
+
+{% if rows %}
+  <div class="cart-layout">
+    <ul class="cart-list">
+      {% for row in rows %}
+        <li class="cart-item{% if row.unavailable %} is-unavailable{% endif %}">
+          {% with img=row.item.listing.primary_image %}
+            <a class="cart-thumb" href="{{ row.item.listing.get_absolute_url }}">
+              {% if img %}
+                <img src="{{ img.image.url }}" alt="{{ row.item.listing.brand.name }} {{ row.item.listing.model_name }}">
+              {% else %}
+                {% include "partials/device.html" with hex=row.item.listing.color_hex %}
+              {% endif %}
+            </a>
+          {% endwith %}
+          <div class="cart-item-main">
+            <a href="{{ row.item.listing.get_absolute_url }}">{{ row.item.listing.brand.name }} {{ row.item.listing.model_name }}</a>
+            <p class="hint">{{ row.item.listing.storage_gb|fa_digits }} گیگابایت · {{ row.item.listing.color }} · {{ row.item.listing.city }}</p>
+            {% if row.unavailable %}<span class="status-pill status-rejected">در دسترس نیست</span>{% endif %}
+          </div>
+          <div class="cart-item-side">
+            <strong>{{ row.item.listing.price|fa_price }} تومان</strong>
+            <form method="post" action="{% url 'orders:cart_remove' row.item.pk %}" data-confirm-remove data-item-title="{{ row.item.listing.brand.name }} {{ row.item.listing.model_name }}">
+              {% csrf_token %}
+              <button class="cart-remove-btn" type="submit" title="حذف از سبد خرید" aria-label="حذف {{ row.item.listing.brand.name }} {{ row.item.listing.model_name }} از سبد خرید">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              </button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <aside class="panel cart-summary">
+      <h2>جمع سبد</h2>
+      <p class="cart-line"><span>جمع اقلام</span><b>{{ payable_total|fa_price }} تومان</b></p>
+      {% if discount_amount %}<p class="cart-line is-discount"><span>تخفیف{% if coupon_code %} ({{ coupon_code }}){% endif %}</span><b>− {{ discount_amount|fa_price }} تومان</b></p>{% endif %}
+      <p class="cart-total">{{ final_total|fa_price }} <small>تومان</small></p>
+      <p class="hint">{{ payable_count|fa_digits }} آگهی قابل خرید</p>
+
+      <div class="coupon-box">
+        {% if coupon_code %}
+          <div class="coupon-applied">
+            <span>کد تخفیف <b dir="ltr">{{ coupon_code }}</b> اعمال شده است</span>
+            <form method="post" action="{% url 'orders:cart_coupon_remove' %}">
+              {% csrf_token %}
+              <button class="coupon-remove" type="submit">حذف کد</button>
+            </form>
+          </div>
+        {% else %}
+          <form class="coupon-form" method="post" action="{% url 'orders:cart_coupon_apply' %}">
+            {% csrf_token %}
+            <label for="coupon-input">کد تخفیف دارید؟</label>
+            <div class="coupon-row">
+              <input id="coupon-input" class="control" type="text" name="coupon_code" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="BENQ10">
+              <button class="btn btn-ghost" type="submit">اعمال کد</button>
+            </div>
+            {% if coupon_notice %}<p class="field-error">{{ coupon_notice }}</p>{% endif %}
+          </form>
+        {% endif %}
+      </div>
+
+      {% if has_unavailable %}
+        <p class="field-error">برای ادامه، آگهی‌های در دسترس‌نبوده را از سبد حذف کنید.</p>
+      {% elif payable_count %}
+        <a class="btn btn-primary btn-block" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش</a>
+      {% endif %}
+    </aside>
+  </div>
+
+  <div class="confirm-overlay" data-confirm-dialog hidden>
+    <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-remove-title">
+      <span class="confirm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></span>
+      <h2 id="confirm-remove-title">حذف از سبد خرید</h2>
+      <p>«<span data-confirm-item></span>» از سبد خرید حذف شود؟</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" data-confirm-cancel>انصراف</button>
+        <button type="button" class="btn btn-danger" data-confirm-ok>حذف</button>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="empty">سبد خرید شما خالی است. <a href="{% url 'catalog:list' %}">مشاهده آگهی‌ها</a></div>
+{% endif %}
+{% endblock %}

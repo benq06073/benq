@@ -1,0 +1,22 @@
+{% if listings %}
+<section class="product-rail panel" aria-labelledby="{{ rail_id }}-title" data-product-rail>
+  <header class="product-rail-head">
+    <h2 id="{{ rail_id }}-title">{{ title }}</h2>
+  </header>
+  <div class="product-rail-viewport">
+    <div class="product-rail-track" data-rail-track tabindex="0" role="list">
+      {% for listing in listings %}
+        <div class="product-rail-item" role="listitem">
+          {% include "partials/rail_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="product-rail-nav product-rail-prev" data-rail-prev hidden aria-label="قبلی">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button type="button" class="product-rail-nav product-rail-next" data-rail-next hidden aria-label="بعدی">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,51 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}فروشگاه‌ها{% endblock %}
+{% block content %}
+<div class="panel-title"><h1>فروشگاه‌ها</h1></div>
+
+<nav class="pn-tabs" aria-label="وضعیت">
+  <a class="pn-tab{% if not active_status %} is-active{% endif %}" href="?">همه</a>
+  {% for tab in tabs %}
+    <a class="pn-tab{% if tab.value == active_status %} is-active{% endif %}" href="?status={{ tab.value }}">{{ tab.label }} <b>{{ tab.count|fa_digits }}</b></a>
+  {% endfor %}
+</nav>
+
+<form class="pn-toolbar" method="get">
+  {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+  <div class="field"><label for="q">نام فروشگاه، موبایل مالک یا شهر</label><input class="control" id="q" name="q" value="{{ query }}" maxlength="80"></div>
+  <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">جست‌وجو</button></div>
+</form>
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>فروشگاه</th><th>مالک</th><th>شهر</th><th class="num">آگهی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for shop in page %}
+          <tr>
+            <td><strong>{{ shop.name }}</strong>{% if shop.status == "approved" %}<small><a href="{{ shop.get_absolute_url }}" target="_blank" rel="noopener">صفحه عمومی</a></small>{% endif %}</td>
+            <td><a href="{% url 'panel:user_detail' shop.owner.pk %}" dir="ltr">{{ shop.owner.phone }}</a></td>
+            <td>{{ shop.city }}</td>
+            <td class="num">{{ shop.listing_count|fa_digits }}</td>
+            <td><span class="status-pill status-{{ shop.status }}">{{ shop.get_status_display }}</span></td>
+            <td>
+              <div class="pn-actions">
+                {% if shop.status != "approved" %}
+                  <form method="post" action="{% url 'panel:shop_status' shop.pk %}">{% csrf_token %}<input type="hidden" name="status" value="approved"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ok btn-sm" type="submit">تأیید</button></form>
+                {% endif %}
+                {% if shop.status != "blocked" %}
+                  <form method="post" action="{% url 'panel:shop_status' shop.pk %}">{% csrf_token %}<input type="hidden" name="status" value="blocked"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-danger btn-sm" type="submit" data-confirm="این فروشگاه مسدود شود؟ آگهی‌های آن از سایت پنهان می‌شود.">مسدود کردن</button></form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">فروشگاهی پیدا نشد.</div>
+{% endif %}
+{% endblock %}

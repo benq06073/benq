@@ -1,0 +1,51 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}کدهای تخفیف{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <h1>کدهای تخفیف</h1>
+  <a class="btn btn-primary btn-sm" href="{% url 'panel:coupon_create' %}">کد جدید</a>
+</div>
+
+{% include "panel/_filters.html" %}
+
+{% if page.object_list %}
+  <div class="table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>کد</th><th>تخفیف</th><th>شرایط</th><th>اعتبار</th><th class="num">استفاده</th><th class="num">تخفیف داده‌شده</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>
+        {% for coupon in page %}
+          <tr>
+            <td><strong dir="ltr">{{ coupon.code }}</strong>{% if coupon.title %}<small>{{ coupon.title }}</small>{% endif %}</td>
+            <td>
+              {% if coupon.kind == "percent" %}{{ coupon.value|fa_digits }}٪{% if coupon.max_discount %}<small>تا سقف {{ coupon.max_discount|fa_price }} تومان</small>{% endif %}
+              {% else %}{{ coupon.value|fa_price }} تومان{% endif %}
+            </td>
+            <td>
+              {% if coupon.min_order_total %}حداقل سفارش {{ coupon.min_order_total|fa_price }}{% else %}بدون حداقل{% endif %}
+              <small>هر کاربر: {% if coupon.per_user_limit %}{{ coupon.per_user_limit|fa_digits }} بار{% else %}نامحدود{% endif %}</small>
+            </td>
+            <td>
+              {% if coupon.starts_at %}از {{ coupon.starts_at|fa_datetime }}{% else %}—{% endif %}
+              <small>{% if coupon.ends_at %}تا {{ coupon.ends_at|fa_datetime }}{% else %}بدون پایان{% endif %}</small>
+            </td>
+            <td class="num">{{ coupon.used|fa_digits }}{% if coupon.usage_limit %} / {{ coupon.usage_limit|fa_digits }}{% endif %}</td>
+            <td class="num">{{ coupon.given|default:0|fa_price }}</td>
+            <td><span class="status-pill {% if coupon.is_active %}status-published{% else %}status-draft{% endif %}">{% if coupon.is_active %}فعال{% else %}غیرفعال{% endif %}</span></td>
+            <td>
+              <div class="pn-actions">
+                <a class="btn btn-ghost btn-sm" href="{% url 'panel:coupon_edit' coupon.pk %}">ویرایش</a>
+                <form method="post" action="{% url 'panel:coupon_toggle' coupon.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if coupon.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form>
+                <form method="post" action="{% url 'panel:coupon_delete' coupon.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit" data-confirm="این کد حذف شود؟">حذف</button></form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "panel/_pagination.html" %}
+{% else %}
+  <div class="pn-empty">هنوز کد تخفیفی ساخته نشده است.</div>
+{% endif %}
+{% endblock %}

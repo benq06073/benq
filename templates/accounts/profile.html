@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}حساب من | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>حساب من</h1>
+  <dl class="spec-grid">
+    <div><dt>نام</dt><dd>{{ user.display_name }}</dd></div>
+    <div><dt>موبایل</dt><dd>{{ user.phone|fa_digits }}</dd></div>
+    <div><dt>نقش</dt><dd>{{ user.get_role_display }}</dd></div>
+    <div><dt>شهر</dt><dd>{{ user.city|default:"—" }}</dd></div>
+    <div><dt>آگهی‌ها</dt><dd>{{ listing_count|fa_digits }}</dd></div>
+    {% if shop %}
+      <div><dt>فروشگاه</dt><dd>{{ shop.name }} · {{ shop.get_status_display }}</dd></div>
+    {% endif %}
+  </dl>
+  <p class="hero-actions">
+    <a class="btn btn-primary" href="{% url 'catalog:mine' %}">آگهی‌های من</a>
+    <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}">تغییر رمز عبور</a>
+    {% if user.role != "personal" %}
+      <a class="btn btn-ghost" href="{% url 'shops:edit' %}">صفحه فروشگاه</a>
+    {% endif %}
+    {% if user.can_post_listing %}
+      <a class="btn btn-ghost" href="{% url 'catalog:create' %}">ثبت آگهی</a>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}

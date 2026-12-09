@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load benq seo %}
+{% block extra_head %}
+  {% for item in structured_data %}{% json_ld item %}{% endfor %}
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="مسیر صفحه">
+  <a href="{% url 'core:home' %}">خانه</a>
+  <span>/</span>
+  <a href="{% url 'shops:list' %}">فروشگاه‌ها</a>
+  <span>/</span>
+  <span>{{ shop.name }}</span>
+</nav>
+<section class="panel" style="margin-bottom:1rem">
+  <p class="kicker">{{ shop.get_status_display }} · {{ shop.city }}</p>
+  <h1>{{ shop.name }}</h1>
+  <p>{{ shop.description|linebreaksbr }}</p>
+  <p>{{ shop.product_count|fa_digits }} محصول منتشرشده</p>
+  {% if seller_rating.count %}
+    <p class="seller-rating">
+      <span>امتیاز فروشگاه:</span>
+      {{ seller_rating.average|stars }}
+      <strong>{{ seller_rating.average_text|fa_digits }} از ۵</strong>
+      <span class="hint">({{ seller_rating.count|fa_digits }} نظر)</span>
+    </p>
+  {% endif %}
+</section>
+{% if recent_reviews %}
+  <section class="panel" style="margin-bottom:1rem">
+    <h2>نظر خریداران</h2>
+    <ul class="review-list">
+      {% for review in recent_reviews %}
+        <li class="review-card">
+          <div class="review-head">
+            <span class="review-score">{{ review.rating|stars }} <strong>{{ review.rating|fa_digits }} از ۵</strong></span>
+            <time class="review-date" datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|fa_datetime }}</time>
+          </div>
+          <p class="review-comment">{{ review.comment|linebreaksbr }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% if listings %}
+  <div class="cards cards-page">
+    {% for listing in listings %}
+      {% include "partials/listing_card.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">این فروشگاه هنوز آگهی منتشرشده‌ای ندارد.</div>
+{% endif %}
+{% endblock %}

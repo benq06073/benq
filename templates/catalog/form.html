@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{{ title }}</h1>
+  <p class="hint">آگهی بعد از بررسی مدیریت منتشر می‌شود. حداکثر ۶ تصویر JPG، PNG یا WEBP و هر کدام تا ۵ مگابایت.</p>
+  {% if listing and listing.status == "published" %}
+    <p class="alert alert-warning">با ذخیره ویرایش، آگهی از صفحه عمومی خارج می‌شود تا دوباره بررسی شود.</p>
+  {% endif %}
+  <form class="stack-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+    {% for field in form %}
+      {% include "partials/field.html" %}
+    {% endfor %}
+    {% if listing %}
+      {% for image in listing.images.all %}
+        <label class="hint"><input type="checkbox" name="delete_image" value="{{ image.id }}"> حذف این تصویر</label>
+        <img src="{{ image.image.url }}" alt="" width="120">
+      {% endfor %}
+    {% endif %}
+    <div class="field">
+      <label for="images">تصاویر</label>
+      <input class="control" id="images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+      <small class="hint" data-image-hint>حداکثر ۶ تصویر JPG، PNG یا WEBP.</small>
+    </div>
+    <button class="btn btn-primary" type="submit">ذخیره آگهی</button>
+  </form>
+</section>
+{% endblock %}

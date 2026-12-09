@@ -1,0 +1,41 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}پرداخت{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>جزئیات پرداخت</h1>
+    <span class="pn-sub" dir="ltr">{{ payment.authority }}</span>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{% url 'panel:payments' %}">بازگشت به فهرست</a>
+</div>
+
+{% if needs_refund %}
+  <div class="pn-warn">این پرداخت موفق بوده اما سفارش به نتیجه نرسیده است. وجه باید از پنل درگاه به خریدار بازگردانده شود و سپس در صفحه سفارش «ثبت بازپرداخت» انجام شود.</div>
+{% endif %}
+
+<section class="panel pn-section">
+  <dl class="pn-kv">
+    <dt>وضعیت</dt><dd><span class="status-pill status-{{ payment.status }}">{{ payment.get_status_display }}</span></dd>
+    <dt>درگاه</dt><dd>{{ payment.gateway }}</dd>
+    <dt>مبلغ</dt><dd>{{ payment.amount|fa_price }} تومان</dd>
+    <dt>سفارش</dt><dd><a href="{% url 'panel:order_detail' payment.order.number %}">{{ payment.order.number }}</a> · {{ payment.order.get_status_display }}</dd>
+    <dt>خریدار</dt><dd><a href="{% url 'panel:user_detail' payment.order.buyer.pk %}" dir="ltr">{{ payment.order.buyer.phone }}</a></dd>
+    <dt>شماره پیگیری درگاه</dt><dd dir="ltr" style="text-align:end">{{ payment.ref_id|default:"—" }}</dd>
+    <dt>ایجاد</dt><dd>{{ payment.created_at|fa_datetime }}</dd>
+    <dt>آخرین تغییر</dt><dd>{{ payment.updated_at|fa_datetime }}</dd>
+  </dl>
+  <p class="hint" style="margin-top:.8rem">BENQ فقط کد تراکنش درگاه را نگه می‌دارد؛ اطلاعات کارت هرگز دریافت یا ذخیره نمی‌شود.</p>
+</section>
+
+{% if can_reverify %}
+  <section class="panel pn-section">
+    <h2>استعلام مجدد از درگاه</h2>
+    <p class="hint">اگر خریدار پرداخت کرده اما به سایت برنگشته است، با این دکمه وضعیت تراکنش دوباره از درگاه پرسیده و سفارش بر اساس پاسخ درگاه نهایی می‌شود. مبلغ از اطلاعات ثبت‌شده در BENQ خوانده می‌شود، نه از ورودی کاربر.</p>
+    <form method="post" action="{% url 'panel:payment_verify' payment.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary btn-sm" type="submit" data-confirm="وضعیت این تراکنش از درگاه استعلام شود؟">استعلام از درگاه</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

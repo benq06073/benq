@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load benq %}
+{% block title %}فروش‌های من | BENQ{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<div class="results-bar">
+  <h1>فروش‌های من</h1>
+  <a class="btn btn-ghost" href="{% url 'catalog:mine' %}">داشبورد فروشنده</a>
+</div>
+
+<div class="dash-stats">
+  <div class="dash-stat">
+    <strong>{{ totals.count|default:0|fa_digits }}</strong>
+    <span>فروش موفق</span>
+  </div>
+  <div class="dash-stat">
+    <strong>{{ totals.total|default:0|fa_price }}</strong>
+    <span>مجموع فروش (تومان)</span>
+  </div>
+</div>
+
+{% if items %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>آگهی</th><th>قیمت</th><th>شماره سفارش</th><th>تاریخ پرداخت</th><th>گیرنده</th><th>شهر</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.title }}</td>
+            <td>{{ item.price|fa_price }} تومان</td>
+            <td>{{ item.order.number }}</td>
+            <td>{{ item.order.paid_at|fa_datetime }}</td>
+            <td>{{ item.order.recipient_name }}</td>
+            <td>{{ item.order.city }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">نشانی و شماره تماس خریدار به‌منظور حفظ حریم خصوصی نمایش داده نمی‌شود.</p>
+{% else %}
+  <div class="empty">هنوز فروش موفقی ثبت نشده است.</div>
+{% endif %}
+{% endblock %}

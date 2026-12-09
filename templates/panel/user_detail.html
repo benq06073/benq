@@ -1,0 +1,91 @@
+{% extends "panel/base.html" %}
+{% load benq %}
+{% block title %}{{ target.display_name }}{% endblock %}
+{% block content %}
+<div class="panel-title">
+  <div>
+    <h1>{{ target.display_name }}</h1>
+    <span class="pn-sub" dir="ltr">{{ target.phone }}</span>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{% url 'panel:users' %}">بازگشت به فهرست</a>
+</div>
+
+<div class="pn-grid-2">
+  <section class="panel pn-section">
+    <h2>اطلاعات حساب</h2>
+    <dl class="pn-kv">
+      <dt>نقش</dt><dd>{{ target.get_role_display }}</dd>
+      <dt>شهر</dt><dd>{{ target.city|default:"—" }}</dd>
+      <dt>وضعیت</dt><dd><span class="status-pill {% if target.is_active %}status-published{% else %}status-blocked{% endif %}">{% if target.is_active %}فعال{% else %}غیرفعال{% endif %}</span></dd>
+      <dt>دسترسی مدیریت</dt><dd>{% if target.is_superuser %}مدیر ارشد{% elif target.is_staff %}مدیر{% else %}ندارد{% endif %}</dd>
+      <dt>عضویت</dt><dd>{{ target.date_joined|fa_datetime }}</dd>
+      <dt>آخرین ورود</dt><dd>{% if target.last_login %}{{ target.last_login|fa_datetime }}{% else %}—{% endif %}</dd>
+      <dt>سفارش‌ها</dt><dd>{{ order_count|fa_digits }}</dd>
+      <dt>آگهی‌ها</dt><dd>{{ listing_count|fa_digits }}</dd>
+      <dt>امتیاز داده / گرفته</dt><dd>{{ reviews_given|fa_digits }} / {{ reviews_received|fa_digits }}</dd>
+      {% if shop %}<dt>فروشگاه</dt><dd>{{ shop.name }} · <span class="status-pill status-{{ shop.status }}">{{ shop.get_status_display }}</span></dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="panel pn-section">
+    <h2>مدیریت حساب</h2>
+    {% if can_edit %}
+      <div class="pn-actions">
+        <form method="post" action="{% url 'panel:user_action' target.pk %}">
+          {% csrf_token %}<input type="hidden" name="action" value="toggle_active">
+          <button class="btn {% if target.is_active %}btn-danger{% else %}btn-ok{% endif %} btn-sm" type="submit" data-confirm="وضعیت فعال بودن این حساب تغییر کند؟">{% if target.is_active %}غیرفعال کردن حساب{% else %}فعال کردن حساب{% endif %}</button>
+        </form>
+        {% if can_edit_staff %}
+          <form method="post" action="{% url 'panel:user_action' target.pk %}">
+            {% csrf_token %}<input type="hidden" name="action" value="toggle_staff">
+            <button class="btn btn-ghost btn-sm" type="submit" data-confirm="دسترسی مدیریت این کاربر تغییر کند؟">{% if target.is_staff %}برداشتن دسترسی مدیریت{% else %}دادن دسترسی مدیریت{% endif %}</button>
+          </form>
+        {% endif %}
+      </div>
+      <form method="post" action="{% url 'panel:user_action' target.pk %}" class="pn-form" style="margin-top:1rem" novalidate>
+        {% csrf_token %}<input type="hidden" name="action" value="set_role">
+        {% for field in role_form %}{% include "partials/field.html" %}{% endfor %}
+        <div class="pn-actions"><button class="btn btn-primary btn-sm" type="submit">تغییر نقش</button></div>
+      </form>
+      <p class="hint" style="margin-top:.8rem">غیرفعال‌کردن حساب، ورود را متوقف و آگهی‌های کاربر را از سایت پنهان می‌کند؛ اطلاعات سفارش‌ها حذف نمی‌شود.</p>
+    {% else %}
+      <p class="hint">این حساب را نمی‌توان از پنل تغییر داد (حساب خودتان، مدیر ارشد یا — برای مدیران عادی — حساب مدیران دیگر).</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="pn-grid-2">
+  <section class="pn-section">
+    <h2>آخرین سفارش‌ها</h2>
+    {% if orders %}
+      <div class="table-wrap"><table class="pn-table">
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a href="{% url 'panel:order_detail' order.number %}">{{ order.number }}</a></td>
+              <td><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td class="num">{{ order.total|fa_price }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<div class="pn-empty">سفارشی ندارد.</div>{% endif %}
+  </section>
+  <section class="pn-section">
+    <h2>آخرین آگهی‌ها</h2>
+    {% if listings %}
+      <div class="table-wrap"><table class="pn-table">
+        <tbody>
+          {% for listing in listings %}
+            <tr>
+              <td><a href="{% url 'panel:product_edit' listing.pk %}">{{ listing.brand.name }} {{ listing.model_name }}</a></td>
+              <td><span class="status-pill status-{{ listing.status }}">{{ listing.get_status_display }}</span></td>
+              <td class="num">{{ listing.price|fa_price }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<div class="pn-empty">آگهی‌ای ندارد.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

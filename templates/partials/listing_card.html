@@ -1,0 +1,40 @@
+{% load benq %}
+<article class="card">
+  <a class="card-link" href="{{ listing.get_absolute_url }}">
+    <div class="card-media" style="--device: {{ listing.color_hex|safe_hex }}">
+      {% if listing.primary_image %}
+        <img src="{{ listing.primary_image.image.url }}" alt="{{ listing.brand.name }} {{ listing.model_name }}" loading="lazy" decoding="async">
+      {% else %}
+        {% include "partials/device.html" with hex=listing.color_hex %}
+      {% endif %}
+      <span class="badge">{{ listing.get_condition_display }}</span>
+      {% if listing.is_featured %}<span class="badge badge-hot">ویژه</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <p class="card-brand">{{ listing.brand.name }}</p>
+      <h3>{{ listing.model_name }}</h3>
+      {% if listing.storage_gb %}
+        <p class="card-spec">{{ listing.storage_gb|fa_digits }} گیگابایت · {{ listing.ram_gb|fa_digits }} گیگابایت رم</p>
+      {% else %}
+        <p class="card-spec">{{ listing.accessories|default:"لوازم جانبی" }}</p>
+      {% endif %}
+      <p class="card-meta">
+        <span>{{ listing.city }}</span>
+        <span>{{ listing.published_at|ago }}</span>
+      </p>
+      <p class="price">{{ listing.price|fa_price }} <small>تومان</small></p>
+    </div>
+  </a>
+  {% if not user.is_authenticated or user.pk != listing.seller_id %}
+    <div class="card-actions">
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'orders:cart_add' listing.slug %}">
+          {% csrf_token %}
+          <button class="btn btn-primary btn-block" type="submit">افزودن به سبد خرید</button>
+        </form>
+      {% else %}
+        <a class="btn btn-primary btn-block" href="{% url 'accounts:login' %}?next={{ listing.get_absolute_url }}">ورود برای خرید</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</article>

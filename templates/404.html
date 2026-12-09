@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<section class="empty">
+  <h1>این صفحه وجود ندارد</h1>
+  <p><a href="{% url 'core:home' %}">بازگشت به صفحه اصلی</a></p>
+</section>
+{% endblock %}
