@@ -7,7 +7,7 @@ python manage.py migrate --no-input
 
 # Seed/public media for hosts without persistent disks (Render free).
 # Override with MEDIA_BUNDLE_URL, or skip when unset.
-MEDIA_BUNDLE_URL="${MEDIA_BUNDLE_URL:-https://github.com/benq06073/benq/releases/download/media-v1/media.zip}"
+MEDIA_BUNDLE_URL="${MEDIA_BUNDLE_URL:-https://github.com/benq06073/benq/releases/download/media-v1/benq-media-v1.zip}"
 if [ -n "$MEDIA_BUNDLE_URL" ]; then
   echo "Downloading media bundle..."
   mkdir -p media
