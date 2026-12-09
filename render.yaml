@@ -1,0 +1,44 @@
+# Render Blueprint for BENQ (Django + Channels/Daphne + Postgres).
+# Dashboard: New → Blueprint → connect this repo → apply.
+# After first deploy, set SITE_URL / ALLOWED_HOSTS / CSRF_TRUSTED_ORIGINS
+# to your real https://*.onrender.com hostname (or custom domain).
+
+databases:
+  - name: benq-db
+    plan: free
+
+services:
+  - type: web
+    name: benq-web
+    runtime: python
+    plan: free
+    buildCommand: chmod +x build.sh && ./build.sh
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: benq-db
+          property: connectionString
+      - key: USE_X_FORWARDED_PROTO
+        value: "True"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      # Production settings reject sandbox gateway; use zarinpal mode (sandbox flag OK for trial).
+      - key: PAYMENT_GATEWAY
+        value: zarinpal
+      - key: ZARINPAL_SANDBOX
+        value: "True"
+      - key: ZARINPAL_MERCHANT_ID
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: SITE_URL
+        sync: false
