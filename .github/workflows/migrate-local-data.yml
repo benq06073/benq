@@ -1,0 +1,65 @@
+name: Migrate local data to Render
+
+on:
+  workflow_dispatch:
+
+jobs:
+  load-fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements.lock
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+
+      - name: Decode fixture
+        env:
+          RENDER_MIGRATE_FIXTURE_B64: ${{ secrets.RENDER_MIGRATE_FIXTURE_B64 }}
+        run: |
+          python - <<'PY'
+          import base64, gzip, os, pathlib
+          raw = os.environ["RENDER_MIGRATE_FIXTURE_B64"].strip()
+          data = gzip.decompress(base64.b64decode(raw))
+          out = pathlib.Path("backups")
+          out.mkdir(exist_ok=True)
+          path = out / "local-data.json"
+          path.write_bytes(data)
+          print(f"fixture_bytes={len(data)}")
+          PY
+
+      - name: Migrate schema and load data
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          SECRET_KEY: migrate-one-shot-not-for-production
+          ALLOWED_HOSTS: localhost,127.0.0.1
+          DATABASE_URL: ${{ secrets.RENDER_MIGRATE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          python manage.py migrate --no-input
+          python manage.py flush --no-input
+          python manage.py loaddata backups/local-data.json
+          python - <<'PY'
+          import django, os
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.development")
+          django.setup()
+          from apps.accounts.models import User
+          from apps.catalog.models import Brand, Listing
+          from apps.shops.models import Shop
+          from apps.orders.models import Order
+          print("users", User.objects.count())
+          print("brands", Brand.objects.count())
+          print("listings", Listing.objects.count())
+          print("shops", Shop.objects.count())
+          print("orders", Order.objects.count())
+          PY
