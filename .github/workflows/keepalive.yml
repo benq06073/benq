@@ -1,19 +1,36 @@
 # Ping the Render free web service so it does not spin down.
+# GitHub cron is best-effort and often delayed; use overlapping schedules
+# plus retries with a long timeout so cold starts still succeed.
 name: Keep Render awake
 
 on:
   schedule:
-    # Every 12 minutes (Render free sleep is ~15m idle).
-    - cron: "*/12 * * * *"
+    # Overlapping crons improve odds despite GitHub schedule jitter.
+    - cron: "0,10,20,30,40,50 * * * *"
+    - cron: "5,15,25,35,45,55 * * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      - name: Ping BENQ
+      - name: Ping BENQ (cold-start tolerant)
         run: |
-          set -e
-          curl -fsS --max-time 45 -A "benq-keepalive/1.0" -o /dev/null -w "%{http_code}\n" \
-            "https://benq-web.onrender.com/"
+          set -euo pipefail
+          URL="https://benq-web.onrender.com/"
+          UA="benq-keepalive/1.1"
+          attempt=1
+          max_attempts=4
+          while [ "$attempt" -le "$max_attempts" ]; do
+            echo "attempt=${attempt}"
+            code="$(curl -sS --max-time 120 -A "$UA" -o /dev/null -w "%{http_code}" "$URL" || true)"
+            echo "http_code=${code}"
+            if [ "$code" = "200" ] || [ "$code" = "301" ] || [ "$code" = "302" ]; then
+              exit 0
+            fi
+            attempt=$((attempt + 1))
+            sleep 10
+          done
+          echo "keepalive failed after ${max_attempts} attempts" >&2
+          exit 1
