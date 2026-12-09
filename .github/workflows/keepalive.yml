@@ -1,0 +1,19 @@
+# Ping the Render free web service so it does not spin down.
+name: Keep Render awake
+
+on:
+  schedule:
+    # Every 12 minutes (Render free sleep is ~15m idle).
+    - cron: "*/12 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping BENQ
+        run: |
+          set -e
+          curl -fsS --max-time 45 -A "benq-keepalive/1.0" -o /dev/null -w "%{http_code}\n" \
+            "https://benq-web.onrender.com/"
